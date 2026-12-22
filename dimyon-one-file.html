@@ -199,6 +199,7 @@ main{overflow-x:clip}
 /* ---------- Dialogs ---------- */
 .card{position:fixed;inset:0;max-width:none;max-height:none;margin:auto;padding:0;border:0;background:var(--paper);border-radius:.25rem;color:inherit;overflow:hidden}
 .card::backdrop{background:var(--veil)}
+.card:focus{outline:0}   /* the pop-up itself takes focus when it opens, so no ring appears on its buttons */
 .card-how{width:7.62rem;height:3.33rem}
 .card-name{width:4.4rem;height:2.9rem}
 .card-leave{width:4.4rem;height:2.22rem}
@@ -276,7 +277,6 @@ main{overflow-x:clip}
   .slider::-webkit-slider-thumb{width:.1409rem;height:.1409rem}
   .slider::-moz-range-thumb{width:.1409rem;height:.1409rem}
 
-  .card{outline:.01rem solid var(--black);outline-offset:-.005rem}
   .card-how{width:3.58rem;height:3.253rem}
   .card-name{width:3.52rem;height:2.32rem;border-radius:.2rem}
   .card-leave{width:3.52rem;height:1.776rem;border-radius:.2rem}
@@ -690,11 +690,11 @@ main{overflow-x:clip}
 </main>
 
 <!-- 03 · How it works -->
-<dialog class="card card-how" id="how" aria-labelledby="how-title">
+<dialog class="card card-how" id="how" tabindex="-1" aria-labelledby="how-title">
   <i class="p icon" data-icon="face" data-gif style="--x:636;--y:38;--w:80;--h:80;--mx:246;--my:26;--mw:44;--mh:44"></i>
   <i class="p icon" data-icon="mitten" style="--x:636;--y:124;--w:80;--h:80;--mx:62.5;--my:26;--mw:44;--mh:44"></i>
   <h2 class="p haim" id="how-title" style="--x:312;--y:34;--w:300;--fs:50;--mx:98;--my:31.65;--mw:140.32;--mfs:36">איך זה עובד?</h2>
-  <p class="p frank body" style="--x:60;--y:96;--w:553;--fs:25;--lh:37;--mx:64;--my:83.15;--mw:226;--mfs:20;--mlh:25">יש 60 שניות לצייר. אפשר גם להעלות תמונה.<br>בסוף מקפלים את הדף, ואף אחד לא רואה מה צויר.<br>החלק מתחבר לחלקים של אנשים אחרים, ונוצר יצור חדש עם שם.</p>
+  <p class="p frank body" style="--x:30;--y:96;--w:583;--fs:25;--lh:37;--mx:64;--my:83.15;--mw:226;--mfs:20;--mlh:25">יש 60 שניות לצייר. אפשר גם להעלות תמונה.<br>בסוף מקפלים את הדף, ואף אחד לא רואה מה צויר.<br>החלק מתחבר לחלקים של אנשים אחרים, ונוצר יצור חדש עם שם.</p>
   <button class="p solid haim" id="start" style="--x:268;--y:239;--w:226;--h:58;--ty:8;--fs:40;--mx:82.95;--my:252;--mw:192.1;--mh:49.3;--mty:6.8;--mfs:34"><span>מתחילים</span></button>
 </dialog>
 
@@ -709,7 +709,7 @@ main{overflow-x:clip}
 </dialog>
 
 <!-- Leaving the drawing page with a drawing on it -->
-<dialog class="card card-leave" id="leave" aria-labelledby="leave-title">
+<dialog class="card card-leave" id="leave" tabindex="-1" aria-labelledby="leave-title">
   <h2 class="p haim" id="leave-title" style="--x:212;--y:26;--w:200;--fs:50;--mx:169.6;--my:20.8;--mw:160;--mfs:40">לצאת?</h2>
   <p class="p frank" style="--x:28;--y:86;--w:384;--fs:18;--mx:22.4;--my:68.8;--mw:307.2;--mfs:14.4">הציור יימחק.</p>
   <button type="button" id="leave-stay" class="p solid haim" style="--x:214;--y:138;--w:198;--h:58;--ty:10;--fs:34;--mx:171.2;--my:110.4;--mw:158.4;--mh:46.4;--mty:8;--mfs:27.2"><span>להמשיך לצייר</span></button>
@@ -1851,7 +1851,10 @@ async function navigate() {
   explain();
 }
 function explain() {
-  if (root4.dataset.view === "draw" && !studio.running && !studio.folded && !$3("how").open) $3("how").showModal();
+  if (root4.dataset.view === "draw" && !studio.running && !studio.folded && !$3("how").open) {
+    $3("how").showModal();
+    $3("how").focus();
+  }
 }
 var pending = null;
 var losing = (hash) => root4.dataset.view === "draw" && viewOf(hash.split("-")[0]) !== "draw" && studio.items.length > 0 && !studio.folded;
@@ -1871,6 +1874,7 @@ var go = (hash, sure) => {
     pending = hash;
     studio.paused = true;
     $3("leave").showModal();
+    $3("leave").focus();
     return;
   }
   target = hash;

@@ -117,6 +117,7 @@ main{overflow-x:clip}
 /* ---------- Dialogs ---------- */
 .card{position:fixed;inset:0;max-width:none;max-height:none;margin:auto;padding:0;border:0;background:var(--paper);border-radius:.25rem;color:inherit;overflow:hidden}
 .card::backdrop{background:var(--veil)}
+.card:focus{outline:0}   /* the pop-up itself takes focus when it opens, so no ring appears on its buttons */
 .card-how{width:7.62rem;height:3.33rem}
 .card-name{width:4.4rem;height:2.9rem}
 .card-leave{width:4.4rem;height:2.22rem}
@@ -194,7 +195,6 @@ main{overflow-x:clip}
   .slider::-webkit-slider-thumb{width:.1409rem;height:.1409rem}
   .slider::-moz-range-thumb{width:.1409rem;height:.1409rem}
 
-  .card{outline:.01rem solid var(--black);outline-offset:-.005rem}
   .card-how{width:3.58rem;height:3.253rem}
   .card-name{width:3.52rem;height:2.32rem;border-radius:.2rem}
   .card-leave{width:3.52rem;height:1.776rem;border-radius:.2rem}

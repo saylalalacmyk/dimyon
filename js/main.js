@@ -57,7 +57,7 @@ async function navigate() {
   if (again) { again = false; if (viewOf(target) !== shown) return navigate(); }
   explain();
 }
-function explain() { if (root.dataset.view === 'draw' && !studio.running && !studio.folded && !$('how').open) $('how').showModal(); }
+function explain() { if (root.dataset.view === 'draw' && !studio.running && !studio.folded && !$('how').open) { $('how').showModal(); $('how').focus(); } }
 
 // Leaving the drawing page with something on the paper: ask first, the drawing would be lost
 let pending = null;
@@ -67,7 +67,7 @@ $('leave-go').addEventListener('click', () => { const hash = pending; pending = 
 $('leave').addEventListener('close', () => { studio.paused = false; pending = null; });
 
 const go = (hash, sure) => {
-  if (!sure && losing(hash)) { pending = hash; studio.paused = true; $('leave').showModal(); return; }
+  if (!sure && losing(hash)) { pending = hash; studio.paused = true; $('leave').showModal(); $('leave').focus(); return; }
   target = hash;
   try { if (location.hash !== '#' + hash) location.hash = hash; } catch { /* address blocked in this preview */ }
   navigate();
