@@ -102,7 +102,7 @@
   .gallery .item.in h2{transition-delay:calc(var(--d,0)*1ms + 260ms)}
 }
 @media (prefers-reduced-motion:no-preference) and (max-aspect-ratio:1/1){
-  .stack-result{transform-origin:1.95rem 4.55rem}
+  .stack-result{transform-origin:1.95rem 4.37rem}
   /* phone and tablet: the name slides away, the save / share / print buttons only fade where they are */
   .screen .lift{translate:none}
   .screen .lift>:is(p,h1){translate:calc(var(--p,0)*1rem) calc(var(--p,0)*-.3rem)}

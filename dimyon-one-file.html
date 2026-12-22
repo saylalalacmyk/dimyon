@@ -285,14 +285,13 @@ main{overflow-x:clip}
   .stack{--sw:3.1424rem;--sh:4.3142rem}
   .stack-result{top:0}
   .stack .sheet{border-width:.0055rem}
-  /* 8% larger than the frame, as asked, with the buttons moved down to match */
-  .stack-result{--sw:3.2377rem;--sh:4.4451rem}
-  .stack-result .under{--sx:195.03;--sy:449.6;--sr:-4.85}
-  .stack-result .over{--sx:194.68;--sy:459.9;--sr:-1.06}
+  .stack-result{--sw:2.9979rem;--sh:4.1158rem}
+  .stack-result .under{--sx:195.03;--sy:432.28;--sr:-4.85}
+  .stack-result .over{--sx:194.68;--sy:442.57;--sr:-1.06}
   .stack-result .over .creature{--cx:-3.5;--cy:3.89;--cr:-3.79}
   /* Short screens: the buttons keep to the bottom (above the scroll hint) and the paper shrinks to fit
      between the name and the buttons, its top edge staying put. --fit is set in result.js */
-  .stack-result{transform-origin:1.95rem 4.55rem;scale:var(--fit,1);translate:0 calc(var(--lower,0rem) - 2.41rem*(1 - var(--fit,1)))}
+  .stack-result{transform-origin:1.95rem 4.37rem;scale:var(--fit,1);translate:0 calc(var(--lower,0rem) - 2.23rem*(1 - var(--fit,1)))}
   .screen{min-height:7.2rem}
   .item h2{width:3rem;left:calc(var(--nr)*.01rem - 3rem);font-size:.52rem;line-height:.494rem}
   .item .stack{--sw:2.8665rem;--sh:3.9354rem}
@@ -437,7 +436,7 @@ main{overflow-x:clip}
   .gallery .item.in h2{transition-delay:calc(var(--d,0)*1ms + 260ms)}
 }
 @media (prefers-reduced-motion:no-preference) and (max-aspect-ratio:1/1){
-  .stack-result{transform-origin:1.95rem 4.55rem}
+  .stack-result{transform-origin:1.95rem 4.37rem}
   /* phone and tablet: the name slides away, the save / share / print buttons only fade where they are */
   .screen .lift{translate:none}
   .screen .lift>:is(p,h1){translate:calc(var(--p,0)*1rem) calc(var(--p,0)*-.3rem)}
@@ -592,9 +591,9 @@ main{overflow-x:clip}
       <div class="lift">
         <p class="p frank" style="--x:1277;--y:96;--w:100;--fs:30;--mx:274;--my:137;--mw:100;--mfs:25.5;color:var(--ink)">תכירו:</p>
         <h1 class="p haim creature-name boil" id="result-name" style="--x:857;--y:117;--w:520;--fs:100;--lh:95;--mx:34;--my:161;--mw:340;--mfs:52;--mlh:49.4;color:var(--ink)"></h1>
-        <button class="p mb haim chip" id="save" style="--x:182;--y:645;--w:114;--h:53;--ty:6;--fs:40;--mx:236;--my:697;--mw:92;--mh:45;--mty:8;--mfs:30"><span>לשמור</span></button>
-        <button class="p mb haim chip" id="share" style="--x:181;--y:706;--w:114;--h:53;--ty:6;--fs:40;--mx:134;--my:697;--mw:92;--mh:45;--mty:8;--mfs:30"><span>לשתף</span></button>
-        <button class="p mb haim chip" id="print" style="--x:181;--y:768;--w:114;--h:53;--ty:6;--fs:40;--mx:32;--my:697;--mw:92;--mh:45;--mty:8;--mfs:30"><span>להדפיס</span></button>
+        <button class="p mb haim chip" id="save" style="--x:182;--y:645;--w:114;--h:53;--ty:6;--fs:40;--mx:256;--my:661;--mw:95;--mh:45;--mty:8;--mfs:30"><span>לשמור</span></button>
+        <button class="p mb haim chip" id="share" style="--x:181;--y:706;--w:114;--h:53;--ty:6;--fs:40;--mx:147;--my:661;--mw:95;--mh:45;--mty:8;--mfs:30"><span>לשתף</span></button>
+        <button class="p mb haim chip" id="print" style="--x:181;--y:768;--w:114;--h:53;--ty:6;--fs:40;--mx:38;--my:661;--mw:95;--mh:45;--mty:8;--mfs:30"><span>להדפיס</span></button>
         <span class="d-only">
           <i class="p icon" data-icon="hand" style="--x:71.5;--y:649;--w:90;--h:90"></i>
           <i class="p icon" data-icon="rock" style="--x:73;--y:742;--w:90;--h:90"></i>
@@ -1723,7 +1722,7 @@ addEventListener("resize", () => {
 });
 function fitPaper() {
   const u2 = parseFloat(getComputedStyle(document.documentElement).fontSize) / 100;
-  const room = innerHeight / u2 - 147 - 12 - 214, k = isMobile() ? Math.max(0.55, Math.min(1, room / 471)) : 1;
+  const room = innerHeight / u2 - 183 - 10 - 214, k = isMobile() ? Math.max(0.55, Math.min(1, room / 437)) : 1;
   $2("result-stack").style.setProperty("--fit", k.toFixed(3));
 }
 addEventListener("resize", fitPaper);
