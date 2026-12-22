@@ -21,11 +21,12 @@ Plain HTML, CSS and JavaScript. No build step, no libraries.
 - `css/motion.css`: CSS animations.
 - `js/main.js`: moving between pages.
 - `js/chrome.js`: back grid, ticker, changing icons.
-- `js/points.js`: dots behind the page.
+- `js/points.js`: dots behind the Home page.
 - `js/transition.js`: grain page transition.
 - `js/studio.js`: drawing, timer, photo upload, fold.
 - `js/creatures.js`: joining parts, names, saving.
-- `js/result.js`: result page and gallery.
+- `js/starter-parts.js`: heads, bodies and legs that are there from the start, so the first visitors' parts have something to join. Made by the site itself, see below.
+- `js/result.js`: result page, gallery (zooms out from 3 to 6 cards a row on scroll, 1 to 3 on mobile), save, share, print.
 - `assets/`: images from the Figma file. `fonts/`: Haim and FrankRuhl.
 
 ## Good to know
@@ -33,3 +34,5 @@ Plain HTML, CSS and JavaScript. No build step, no libraries.
 - Mobile layout is used when the screen is taller than it is wide.
 - All motion stops when the system asks for reduced motion.
 - The fonts are licensed. Check the licence before publishing.
+- Starter parts: draw some heads, bodies and legs on the site, then open it with `#export-parts` at the end of the address (for example `index.html#export-parts`). The browser downloads a new `starter-parts.js` with every part drawn in that browser plus the ones already in the file. Put it in `js/` in place of the old one.
+- Printing: the print button prints the sheet and the name on one A4 page. On a computer at the event, start Chrome with `--kiosk --kiosk-printing` and it prints straight to the default printer, with no dialog.

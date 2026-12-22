@@ -9,32 +9,38 @@
 .ticker-unit{flex:none;display:flex;flex-direction:row-reverse;align-items:center;gap:.24rem;padding-left:.24rem;height:.64rem;color:var(--ink);font:.3rem/.32rem Haim,sans-serif;font-stretch:75%;white-space:nowrap}
 .ticker-unit span{direction:rtl}
 .ticker-unit img{height:.288rem}
+.ticker-unit img+span+img{height:.44rem}
 html[data-view=about] .ticker .grid{display:block}
 
-.tabs{position:fixed;inset:auto 0 0;z-index:6;pointer-events:none}
+.tabs{position:fixed;inset:auto 0 0;z-index:7;pointer-events:none}
 .tab{position:absolute;right:0;display:block;overflow:hidden;pointer-events:auto;
   background:var(--bar);border:.01rem solid var(--paper);color:var(--paper);
-  font:.7rem/.742rem Haim,sans-serif;font-stretch:75%;white-space:nowrap}
-.tab span{position:absolute;top:.03rem;right:.05rem}
+  font:.5rem/.53rem Haim,sans-serif;font-stretch:75%;white-space:nowrap}
+.tab span{position:absolute;top:.14rem;right:0;left:0;text-align:center}
+/* white hairline only where two tabs meet, none at the sides */
+.tab{border-width:0}
+.tab-draw{border-top-width:.01rem}
+.tab-about{border-bottom-width:.01rem}
+.tab-home{border-bottom-width:.02rem}   /* as thick as the two lines where the other tabs meet */
 .tab-about{bottom:.84rem;height:.85rem;width:.63rem}
 .tab-draw{bottom:0;height:.84rem;width:.63rem}
 /* back to the home screen: the design's own back arrow, on a menu square */
-.tab-home{bottom:1.69rem;height:.85rem;width:.63rem;font-family:FrankRuhl,serif;font-size:.5rem;line-height:.83rem}
-.tab-home span{inset:0;text-align:center}
+.tab-home{bottom:1.69rem;height:.37rem;width:.63rem;display:grid;place-items:center}
+.tab-home svg{width:.31rem;height:.12rem;display:block;margin-left:.04rem}
 html[data-view=home] .tab-home{display:none}
 html[data-view=home] .tab{width:100%}
-html[data-view=home] .tab span{right:.57rem}
-html[data-view=home] .tab-draw span{top:-.01rem}
-html[data-view=about] .tab-about,.tab-about:is(:hover,:focus-visible){width:1.75rem}
-.tab-about span{right:.07rem}
+html[data-view=home] .tab span{top:.15rem}
+html[data-view=home] .tab-draw span{top:.14rem}
+html[data-view=about] .tab-about,.tab-about:is(:hover,:focus-visible){width:1.95rem}
+.tab-about span{top:.15rem}
 html:not([data-view=home],[data-view=about]) .tab-draw,.tab-draw:is(:hover,:focus-visible){width:1.95rem}
-html[data-view=choose] .tab-draw span{right:.07rem}
 /* collapsed tab: a plain black square */
 .tab span{opacity:1}
 html:not([data-view=home],[data-view=about]) .tab-about:not(:hover,:focus-visible) span,
 html[data-view=about] .tab-draw:not(:hover,:focus-visible) span{opacity:0}
 
 /* ---------- Views ---------- */
+main{overflow-x:clip}
 .view{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
 .home,.choose{height:100vh;height:100dvh;overflow:hidden}
 .tire{background:url(../assets/tire.png) 0 0/100% 100%}
@@ -43,7 +49,8 @@ html[data-view=about] .tab-draw:not(:hover,:focus-visible) span{opacity:0}
 .icon{display:grid;place-items:center}
 .icon img{grid-area:1/1}
 
-.bird{z-index:2}
+.home{z-index:auto}   /* lets the bird fly over the ticker */
+.bird{z-index:6}
 .bird-body{width:100%;height:100%;position:relative;transform:rotate(30.93deg)}
 .bird-body img{position:absolute;inset:0;width:100%;height:100%}
 .bird-body img:nth-child(1){clip-path:inset(0 0 53.8% 0);transform-origin:50% 46%}
@@ -51,17 +58,22 @@ html[data-view=about] .tab-draw:not(:hover,:focus-visible) span{opacity:0}
 .bird-body img:nth-child(3){clip-path:inset(67.6% 0 0 0);transform-origin:50% 68%}
 
 /* ---------- Buttons ---------- */
-.part-btn{background:var(--bar);color:var(--paper);border:.01rem solid var(--paper);border-radius:.3rem}
+.part-btn{background:var(--bar);color:var(--paper);border:.01rem solid var(--paper)}
 .part-btn span,.solid span{position:absolute;inset:calc(var(--TY)*.01rem - .01rem) 0 auto;text-align:center}
 .solid{background:var(--bar);color:var(--paper)}
 .solid span{top:calc(var(--TY)*.01rem)}
 #fold{background:var(--black)}
-.link span{display:block;text-align:center}
-.more{text-align:center}
+.chip{background:var(--bar);color:var(--paper)}
+.chip span{position:absolute;inset:calc(var(--TY)*.01rem) 0 auto;text-align:center}
+.hours small{font-size:.2rem}
+.hours b{font-weight:400;font-stretch:50%}
+.wrap{white-space:normal}
+.more{text-align:center;opacity:.55}   /* there, but quiet */
 
 /* ---------- Drawing ---------- */
 .sheet{background:url(../assets/paper.png) 50%/cover var(--sheet);border:.01rem solid var(--black)}
-.board-paper{position:absolute;inset:.0779rem .0729rem .0567rem .0762rem;border-width:.02rem;perspective:24rem}
+.board{--bw:.02rem}   /* the paper's outline, also used by the fold */
+.board-paper{position:absolute;inset:.0779rem .0729rem .0567rem .0762rem;border-width:var(--bw);perspective:24rem}
 #canvas{position:absolute;inset:-.02rem;width:calc(100% + .04rem);height:calc(100% + .04rem);touch-action:none;display:block}
 .board>b{position:absolute;width:.2rem;height:.2rem;background:var(--black);pointer-events:none}
 .board>b:nth-of-type(1){left:0;top:0}.board>b:nth-of-type(2){right:0;top:0}
@@ -71,8 +83,9 @@ html[data-view=about] .tab-draw:not(:hover,:focus-visible) span{opacity:0}
 .panel{background:var(--paper);border:.01rem solid var(--black);border-radius:0 0 .25rem .25rem}
 .upload{background:var(--paper);border:.01rem solid var(--black)}
 .upload span{position:absolute;top:calc(var(--TY)*.01rem - .01rem);right:calc(var(--TR)*.01rem)}
-.upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0}
-.tool-label{color:var(--ink)}
+.upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;pointer-events:none}   /* the label opens it; no "No file chosen" tooltip */
+.tool-label{color:var(--ink);text-align:center}
+.pm{color:var(--ink);text-align:center;pointer-events:none}   /* + and − at the slider's ends */   /* centred over its slider */
 .slider{display:block;touch-action:none;background:linear-gradient(var(--black) 0 0) 50% 50%/100% .02rem no-repeat}
 .slider::-webkit-slider-runnable-track{height:100%}
 .slider::-webkit-slider-thumb{appearance:none;width:.1924rem;height:.1924rem;border-radius:50%;background:var(--ink);border:0}
@@ -84,19 +97,31 @@ html[data-view=about] .tab-draw:not(:hover,:focus-visible) span{opacity:0}
 .swatch::before{content:"";position:absolute;inset:0;border-radius:50%;background:inherit}
 .glyph img{width:100%;height:100%}
 
+/* Join marks: two dots where the drawing should meet the part above or below it.
+   Head: the neck at the bottom. Body: the neck at the top, the waist at the bottom. Legs: the waist at the top. */
+.joins{position:absolute;inset:0;pointer-events:none}
+.join{position:absolute;display:none;left:var(--jx);top:var(--jy);width:var(--jw);height:0;transform:translateX(-50%)}
+[data-part=head] .neck-bottom,[data-part=body] :is(.neck-top,.waist-bottom),[data-part=legs] .waist-top{display:block}
+.join b{position:absolute;top:-.04rem;width:.08rem;height:.08rem;border-radius:50%;background:var(--ink)}
+.join b:first-child{left:-.04rem}.join b:nth-child(2){right:-.04rem}
+.board.folding .joins{display:none}
+
 /* folding the page */
 .flap{position:absolute;inset:50% -.02rem -.02rem;transform-origin:50% 0;transform-style:preserve-3d}
-.flap>*{position:absolute;inset:0;backface-visibility:hidden;border:.02rem solid var(--black)}
+.flap>*{position:absolute;inset:0;backface-visibility:hidden;border:var(--bw) solid var(--black)}
 .flap .back{transform:rotateX(180deg);background-position:50% 100%}
 .flap .front{background-size:100% 200%;background-position:50% 100%}
 .board.folding .board-paper{background-color:transparent;background-image:none;border-color:transparent}
-.half{position:absolute;inset:-.02rem -.02rem 50%;border:.02rem solid var(--black);border-bottom:0}
+.half{position:absolute;inset:calc(-1*var(--bw)) calc(-1*var(--bw)) 50%;border:var(--bw) solid var(--black);border-bottom:0}
 
 /* ---------- Dialogs ---------- */
 .card{position:fixed;inset:0;max-width:none;max-height:none;margin:auto;padding:0;border:0;background:var(--paper);border-radius:.25rem;color:inherit;overflow:hidden}
 .card::backdrop{background:var(--veil)}
 .card-how{width:7.62rem;height:3.33rem}
 .card-name{width:4.4rem;height:2.9rem}
+.card-leave{width:4.4rem;height:2.22rem}
+.ghost{background:var(--paper);color:var(--black);box-shadow:inset 0 0 0 .01rem var(--black)}
+.ghost>.ink{background:var(--bar);color:var(--paper);box-shadow:none}
 .word{background:rgb(255 255 255/.63);padding:0 .16rem;font-weight:300;line-height:normal;outline-offset:0}
 .word::placeholder{color:var(--black);opacity:1}
 #word:focus{outline:0}  /* the caret shows focus, as in the frame */
@@ -106,33 +131,30 @@ html[data-view=about] .tab-draw:not(:hover,:focus-visible) span{opacity:0}
 .stack .sheet{position:absolute;width:var(--sw);height:var(--sh);margin:calc(var(--sh)/-2) 0 0 calc(var(--sw)/-2);
   left:calc(var(--sx)*.01rem);top:calc(var(--sy)*.01rem);transform:rotate(calc(var(--sr)*1deg))}
 .creature{position:absolute;inset:0;transform:translate(calc(var(--cx,0)*.01rem),calc(var(--cy,0)*.01rem)) rotate(calc(var(--cr,0)*1deg))}
-.creature img{position:absolute;opacity:.77;object-fit:contain}
-.creature .head{left:32.24%;top:7.23%;width:35.46%;height:36.27%;object-position:50% 100%}
-.creature .body{left:29.15%;top:39.98%;width:42.1%;height:29.36%}
-.creature .legs{left:30.1%;top:65.23%;width:39.72%;height:27.1%;object-position:50% 0}
-.creature img.sample{object-fit:fill}
+.creature img{position:absolute;inset:0;width:100%;height:100%;opacity:.77}   /* the joined picture, paper-sized (creatures.js) */
 
 .stack-result{left:0;top:calc(100vh - 9rem);top:calc(100dvh - 9rem)}
-.stack-result .under{--sx:558.82;--sy:462.42;--sr:-1.06}
-.stack-result .over{--sx:553.07;--sy:468.81;--sr:-4.85}
+.stack-result .under{--sx:608.82;--sy:462.42;--sr:-1.06}
+.stack-result .over{--sx:603.07;--sy:468.81;--sr:-4.85}
 
 .screen{position:relative;height:100vh;height:100dvh}
 .creature-name{transform-origin:100% 0}
-.gallery{height:calc((var(--rows)*594 + 99)*.01rem)}
-.item{position:absolute;width:3.5078rem;height:4.58rem;left:calc((68 + var(--col)*490 - max(0,var(--col) - 1)*10)*.01rem);top:calc(var(--row)*5.94rem)}
-.item h2{position:absolute;right:.1178rem;top:.95rem;font:.5rem/.475rem Haim,sans-serif;font-stretch:75%;white-space:nowrap;color:var(--ink);transform-origin:100% 0}
+/* Gallery: a sticky window onto the grid; js/result.js zooms it out and scrolls it */
+.gallery{position:relative}
+.gallery-view{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+.gallery-grid{position:absolute;left:50%;top:0;width:0;height:0;will-change:transform}
+.item{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.item h2{position:absolute;width:6rem;left:calc(var(--nr)*.01rem - 6rem);top:calc(var(--nt)*.01rem);text-align:right;font:.5rem/.475rem Haim,sans-serif;font-stretch:75%;white-space:nowrap;color:var(--ink);transform-origin:100% 0}
 .item .stack{--sw:3.1532rem;--sh:4.329rem;left:0;top:0}
-.item .under{--sx:178.9;--sy:379.1;--sr:-1.06}
-.item .over{--sx:175.39;--sy:383;--sr:-4.85}
-.item.alt .under{--sx:179.54;--sy:379.79;--sr:3.24}
-.item.alt .over{--sx:175.75;--sy:383.42;--sr:-.55}
+.item .under{--sx:var(--ux);--sy:var(--uy);--sr:var(--ur)}
+.item .over{--sx:0;--sy:0;--sr:var(--or)}
 
 /* ---------- About: only the text scrolls ---------- */
-.about{height:23.91rem}
+.about{height:25.11rem}
 .aside{position:fixed;left:0;top:0;width:0;height:0;z-index:0}
 .about small{font:.25rem/inherit FrankRuhl,serif;font-size:.25rem;font-family:FrankRuhl,serif;white-space:normal;display:block;position:relative;top:.02rem}
-.program br{display:none}
-.program .m-only br{display:inline}
+.about .hours small{font:inherit;font-size:.2rem;display:inline;position:static}
+.sm{font-size:.25rem}
 .rule{background:var(--black)}
 
 /* ---------- Mobile frames (390 × 844) ---------- */
@@ -142,54 +164,85 @@ html[data-view=about] .tab-draw:not(:hover,:focus-visible) span{opacity:0}
   .ticker-track{right:.1rem}
   .ticker-unit{height:.42rem;font-size:.186rem;line-height:.2rem;gap:.12rem;padding-left:.12rem}
   .ticker-unit img{height:.1785rem}
+  .ticker-unit img+span+img{height:.27rem}
 
-  .tab{font-size:.364rem;line-height:.386rem}
-  .tab span,html[data-view=choose] .tab-draw span{top:.038rem;right:.064rem}
+  .tab{font-size:.35rem;line-height:.371rem}
+  .tab span{top:.0377rem}
   .tab-about{bottom:.49rem;height:.47rem;width:.4rem}
   .tab-draw{bottom:0;height:.48rem;width:.4rem}
-  .tab-home{bottom:.96rem;height:.47rem;width:.4rem;font-size:.28rem;line-height:.45rem}
-  .tab-home span{inset:0!important}
+  .tab-home{bottom:.96rem;height:.26rem;width:.4rem}
+  .tab-home svg{width:.2rem;height:.078rem;margin-left:.02rem}
   html[data-view=about] .tab-about,.tab-about:is(:hover,:focus-visible){width:1.1rem}
-  .tab-about span{right:.123rem;top:.02rem}
+  .tab-about span{top:.02rem}
   html:not([data-view=home],[data-view=about]) .tab-draw,.tab-draw:is(:hover,:focus-visible){width:1.1rem}
-  html[data-view=home] .tab{width:100%;height:.61rem;font-size:.462rem;line-height:.49rem;border-width:.01rem 0}
+  html[data-view=home] .tab{width:100%;height:.61rem;font-size:.35rem;line-height:.371rem}
   html[data-view=home] .tab-about{bottom:.62rem}
-  html[data-view=home] .tab span{right:0;left:0;text-align:center;top:.026rem}
-  html[data-view=home] .tab-draw span{top:.056rem}
+  html[data-view=home] .tab span{top:.0858rem}
+  html[data-view=home] .tab-draw span{top:.1158rem}
 
   html[data-view=draw] .tabs{display:none}
   .swatch.grey{background:#8a8a86}
 
   .tire-home{right:auto;left:calc(var(--X)*.01rem)}
   .home .bird{top:min(calc(var(--Y)*.01rem),calc(100svh - 5.78rem))}
-  .part-btn{border-radius:.25rem}
 
-  .board{height:min(4.332rem,calc(100svh - 4.108rem));width:auto;aspect-ratio:318.6/433.2;left:50%;transform:translateX(-50%)}
+  .board{height:min(4.4279rem,calc(100svh - 4.0121rem));width:auto;aspect-ratio:318.6/442.79;left:50%;transform:translateX(-50%)}
   .board>b{width:.12rem;height:.12rem}
-  .board-paper{inset:.0468rem .0438rem .034rem .0457rem;border-width:.012rem}
-  .slider::-webkit-slider-thumb{width:.16rem;height:.16rem}
-  .slider::-moz-range-thumb{width:.16rem;height:.16rem}
+  .board{--bw:.012rem}
+  .join b{top:-.03rem;width:.06rem;height:.06rem}.join b:first-child{left:-.03rem}.join b:nth-child(2){right:-.03rem}
+  .board-paper{inset:.0478rem .0438rem .0347rem .0457rem}
+  .slider::-webkit-slider-thumb{width:.1409rem;height:.1409rem}
+  .slider::-moz-range-thumb{width:.1409rem;height:.1409rem}
 
   .card{outline:.01rem solid var(--black);outline-offset:-.005rem}
   .card-how{width:3.58rem;height:3.253rem}
   .card-name{width:3.52rem;height:2.32rem;border-radius:.2rem}
+  .card-leave{width:3.52rem;height:1.776rem;border-radius:.2rem}
   .word{padding:0 .128rem}
 
   .stack{--sw:3.1424rem;--sh:4.3142rem}
   .stack-result{top:0}
   .stack .sheet{border-width:.0055rem}
-  .stack-result .under{--sx:195.04;--sy:378.78;--sr:-4.85}
-  .stack-result .over{--sx:198.54;--sy:374.89;--sr:-1.06}
+  /* 8% larger than the frame, as asked, with the buttons moved down to match */
+  .stack-result{--sw:3.2377rem;--sh:4.4451rem}
+  .stack-result .under{--sx:195.03;--sy:449.6;--sr:-4.85}
+  .stack-result .over{--sx:194.68;--sy:459.9;--sr:-1.06}
   .stack-result .over .creature{--cx:-3.5;--cy:3.89;--cr:-3.79}
   .screen{min-height:7.2rem}
-  .gallery{height:calc((var(--count)*536 + 60)*.01rem)}
-  .item{left:0;width:3.9rem;height:4.8rem;top:calc(var(--i)*5.36rem)}
-  .item h2{right:.46rem;top:.74rem;font-size:.52rem;line-height:.494rem}
+  .item h2{width:3rem;left:calc(var(--nr)*.01rem - 3rem);font-size:.52rem;line-height:.494rem}
   .item .stack{--sw:2.8665rem;--sh:3.9354rem}
-  .item .under,.item.alt .under{--sx:198.15;--sy:336.25;--sr:-1.06}
-  .item .over,.item.alt .over{--sx:194.96;--sy:339.82;--sr:-4.85}
-
-  .about{height:24.27rem}
+  .about{height:23.76rem}
   .aside{position:absolute;left:50%;margin-left:-1.95rem}
   .about small{font-size:.17rem;line-height:.22rem;top:.01rem}
+  .about .hours small{font-size:.2rem;line-height:inherit}
+  .sm{font-size:inherit}
+}
+
+/* ---------- Printing a creature (js/result.js) ---------- */
+#print-sheet{display:none}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  html,body{background:#fff}
+  body>:not(#print-sheet){display:none!important}
+  #print-sheet{display:flex;flex-direction:column;align-items:center;gap:6mm}
+  #print-sheet h1{font:400 28pt/1 Haim,sans-serif;font-stretch:75%;direction:rtl;color:#000}
+  #print-sheet img{max-width:100%;max-height:235mm}
+}
+
+/* ---------- Tablets held upright ---------- */
+@media (max-aspect-ratio:1/1) and (min-width:600px){
+  /* Home: more of the tire, its right edge on the second grid line */
+  .tire-home{left:calc(50% - 1.95rem + (103.72 - var(--W))*.01rem)}
+  /* Drawing: the paper is as wide as the heading (358px). The tools shrink to 80% towards the bottom,
+     and spread sideways so the panel and the fold button are exactly as wide as the paper. */
+  .board{height:min(4.98rem,calc(100svh - 3.4605rem))}
+  .draw .mb{--f:1.4203;--L:calc(195 + (var(--X) + var(--W)/2 - 195)*var(--f) - var(--W)/2);
+    left:calc(var(--L)*.01rem);transform-origin:calc((195 - var(--L))*.01rem) calc((844 - var(--Y))*.01rem);scale:.8}
+  .draw .mb.wide{--L:-28.95;width:4.479rem}
+  /* Choose: icons, question and buttons a little further from the text above */
+  .choose :is(.icon,h1,.part-btn){translate:0 .2rem}
+  /* Result: the paper and its buttons a little lower, nearer the scroll hint */
+  .result :is(.stack-result,.chip){translate:0 .3rem}
+  .draw .upload span{right:0;left:0;text-align:center}
+  .draw .slider{--L:calc(195 + (var(--X) + var(--W)/2 - 195)*var(--f) - var(--W)*var(--f)/2);width:calc(var(--W)*var(--f)*.01rem)}
 }

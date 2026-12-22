@@ -10,8 +10,8 @@ export function drawGrid() {
   const about = root.dataset.view === 'about';
   let lefts, gap, pitch, frame, top, bottom;
   if (isMobile()) {
-    lefts = about ? [4, 99.13, 192.6, 286.08, 379.55] : [10, 102.14, 192.68, 283.21, 373.75];
-    gap = about ? 6.45 : 6.25; pitch = 90.53; frame = 390; top = 0; bottom = H;
+    lefts = [0, 97.13, 192.55, 287.98, 383.41];
+    gap = 6.587; pitch = 95.43; frame = 390; top = 0; bottom = H;
   } else {
     lefts = Array.from({length: 12}, (_, i) => 54 + i * 120.2836);
     gap = 8.28; pitch = 120.2836; frame = 1440;
@@ -20,8 +20,10 @@ export function drawGrid() {
   const shift = (W - frame) / 2;
   for (let x = lefts[0] - pitch; x > -shift - gap; x -= pitch) lefts.push(x);
   for (let x = Math.max(...lefts) + pitch; x < frame + shift; x += pitch) lefts.push(x);
+  const flip = isMobile();      // the mobile lines are mirrored in Figma
   const d = lefts.map(x => {
-    const a = (x + shift).toFixed(2), b = (x + shift + gap).toFixed(2);
+    let a = (x + shift).toFixed(2), b = (x + shift + gap).toFixed(2);
+    if (flip) [a, b] = [b, a];
     return `M${a} ${bottom}V${top + 3.2}M${b} ${bottom - 3.2}V${top}`;
   }).join('');
   document.querySelectorAll('.grid').forEach(svg => {
@@ -33,7 +35,7 @@ export function drawGrid() {
 /* ---------- Ticker ---------- */
 // Two sentences, an icon after each, one text size. Repeated so the loop has no seam.
 const TICKER = `<div class="ticker-unit">
-  <span>כנס של בית הספר לתקשורת חזותית · 28/12/26 · 9:30–16:00 · אודיטוריום ראסל ברי · בצלאל אקדמיה לאמנות ועיצוב ירושלים</span>
+  <span>כנס של בית הספר לתקשורת חזותית · 28/12/26 · 10:00–16:00 · אודיטוריום ראסל ברי · בצלאל אקדמיה לאמנות ועיצוב ירושלים</span>
   <img alt="" src="assets/logo.svg">
   <span>אוצרות הכנס: יעל בורשטיין ונעמי גיגר</span>
   <img alt="" src="assets/icon-face.png">
@@ -79,4 +81,22 @@ export function startIcons() {
       now.hidden = true; pick.hidden = false; showing.add(pick.dataset.name);
     }
   }, CUT);
+}
+
+/* ---------- Hover ---------- */
+// Each black button gets a paper-coloured copy of itself on top, shown through a circle that grows from the pointer
+export function inkHover() {
+  if (!matchMedia('(hover: hover)').matches) return;
+  const at = (el, e) => {
+    const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    el.style.setProperty('--ix', x + 'px'); el.style.setProperty('--iy', y + 'px');
+    el.style.setProperty('--ir', Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)) + 2 + 'px');
+  };
+  document.querySelectorAll('.tab,.part-btn,.solid,.chip').forEach(el => {
+    const ink = document.createElement('i'); ink.className = 'ink'; ink.setAttribute('aria-hidden', 'true');
+    el.querySelectorAll(':scope>span,:scope>svg').forEach(n => ink.append(n.cloneNode(true)));
+    el.append(ink);
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { at(el, e); el.classList.add('inked'); } });
+    el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { at(el, e); el.classList.remove('inked'); } });
+  });
 }

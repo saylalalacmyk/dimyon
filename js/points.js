@@ -1,8 +1,8 @@
-// Point textures from the home frame: behind everything, on every page, and cut away around text.
+// Point texture from the home frame: behind everything, cut away around text.
 import {isMobile} from './chrome.js';
 const root = document.documentElement, canvas = document.querySelector('.points'), g = canvas.getContext('2d');
 const load = n => { const i = new Image(); i.src = `assets/points-${n}.png`; i.onload = () => cutPoints(); return i; };
-const trail = load('trail'), cloud = load('cloud');
+const trail = load('trail');
 const PAD = 16;                // clear space around text, in Figma pixels
 let u = 1, W = 0, H = 0, holes = [], drawn = null;
 
@@ -26,14 +26,9 @@ function draw() {
   if (drawn === scrollY) return;
   drawn = scrollY;
   g.clearRect(0, 0, W, H);
-  const put = (img, x, y, w, h) => img.complete && img.naturalWidth && g.drawImage(img, x, y, w * u, h * u);
-  if (isMobile()) {
-    put(trail, 0, 150 * u, 244, 205);
-    put(cloud, W - 238 * u, H - 491 * u, 238, 368);
-  } else {
-    put(trail, 0, 64 * u, 443, 373);
-    put(cloud, W - 457 * u, H - 876 * u, 457, 707);
-  }
+  // As in Figma: only the trail on the desktop Home frame
+  if (!isMobile() && root.dataset.view === 'home' && trail.complete && trail.naturalWidth)
+    g.drawImage(trail, -162 * u, 182 * u, 571.5 * u, 374 * u);
   const p = PAD * u;
   for (const [x, y, w, h, pinned] of holes) {
     const top = pinned ? y : y - scrollY;

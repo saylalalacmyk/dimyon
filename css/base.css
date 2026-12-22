@@ -18,6 +18,10 @@
 @media (max-aspect-ratio:1/1){
   :root{font-size:min(100vw/3.9,100vh/7.2);font-size:min(100vw/3.9,100svh/7.2)}
 }
+/* Tablets held upright: the whole 390 × 844 frame fits the screen, nothing overlaps */
+@media (max-aspect-ratio:1/1) and (min-width:600px){
+  :root{font-size:min(100vw/3.9,100vh/8.44);font-size:min(100vw/3.9,100svh/8.44)}
+}
 
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-width:none}
@@ -30,10 +34,10 @@ img{display:block}
 [hidden]{display:none!important}
 .defs{position:absolute}
 
-/* Original hand from Figma, 32px tall, with a light hairline so it shows on black */
+/* The hand from the Figma "Cursor" frame, 32px tall, with a light hairline so it shows on black */
 html,body,a,button,label,input,canvas,dialog,::backdrop{
-  cursor:url(../assets/cursor.png) 8 2,auto;
-  cursor:image-set(url(../assets/cursor.png) 1x,url(../assets/cursor-2x.png) 2x) 8 2,auto;
+  cursor:url(../assets/cursor.png) 9 3,auto;
+  cursor:image-set(url(../assets/cursor.png) 1x,url(../assets/cursor-2x.png) 2x) 9 3,auto;
 }
 
 /* Placement */
@@ -63,6 +67,7 @@ html,body,a,button,label,input,canvas,dialog,::backdrop{
   .d-only{display:none!important}
   .m-only{display:revert!important}
   .stage{width:3.9rem}
+  .mr{left:calc(100% - (390 - var(--X))*.01rem)}   /* keeps to the right edge, like the frame, on wider screens */
 }
 
 :focus-visible{outline:.02rem solid var(--black);outline-offset:.04rem}

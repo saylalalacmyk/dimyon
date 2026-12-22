@@ -21,6 +21,7 @@ export class Studio {
   reset() {
     this.stop(); this.items = []; this.live = null; this.left = SECONDS * 1000; this.folded = false;
     this.tool = 'brush'; this.color = '#111111'; this.erasing = false;
+    document.querySelectorAll('.slider').forEach(r => { r.value = r.defaultValue; });   // every drawing starts from the middle sizes
     $('board').classList.remove('folding'); $('board').querySelectorAll('.flap,.half').forEach(n => n.remove());
     this.canvas.style.visibility = '';
     this.mark(); this.paint(); this.showTime();
@@ -33,7 +34,7 @@ export class Studio {
       if (!this.paused) this.left = Math.max(0, this.left - Math.max(0, now - this.last));
       this.last = now;
       this.showTime();
-      if (now - this.celAt > 280 && !still.matches) { this.celAt = now; this.cel = (this.cel + 1) % 3; this.paint(); }
+      if (now - this.celAt > 190 && !still.matches) { this.celAt = now; this.cel = (this.cel + 1) % 3; this.paint(); }
       if (this.left <= 0) return this.fold();
       this.frame = requestAnimationFrame(tick);
     };
@@ -41,8 +42,9 @@ export class Studio {
   }
   stop() { this.running = false; this.paused = false; cancelAnimationFrame(this.frame); }
   showTime() {
-    const cs = Math.ceil(this.left / 10);
-    $('timer').textContent = `${String(Math.floor(cs / 100)).padStart(2, '0')}:${String(cs % 100).padStart(2, '0')}`;
+    // minutes and seconds, 1:00 → 0:00, on every screen
+    const sec = Math.ceil(this.left / 1000);
+    $('timer').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   }
 
   /* ---------- input ---------- */
@@ -148,9 +150,12 @@ export class Studio {
 
 const wobble = (it, cel, amount) => it.pts.map(([x, y], i) => {
   // neighbouring points share noise, so the line bends rather than shakes
-  const k = i / 5, a = Math.floor(k), t = k - a, s = it.seed * 7 + cel;
+  const k = i / 3, a = Math.floor(k), t = k - a, s = it.seed * 7 + cel;
   const mix = o => noise(a + o, s) * (1 - t) + noise(a + 1 + o, s) * t;
-  return [x + mix(0) * amount, y + mix(900) * amount];
+  // plus a finer, smaller wobble on top, so the line trembles as well as bends
+  const k2 = i / 1.4, a2 = Math.floor(k2), t2 = k2 - a2;
+  const fine = o => noise(a2 + o, s + 40) * (1 - t2) + noise(a2 + 1 + o, s + 40) * t2;
+  return [x + (mix(0) + fine(0) * .4) * amount, y + (mix(900) + fine(900) * .4) * amount];
 });
 function trace(g, pts) {
   g.beginPath(); g.moveTo(...pts[0]);
@@ -161,7 +166,7 @@ function trace(g, pts) {
 const DRAW = {
   // Brush: thick when slow, thin when fast
   brush(g, it, cel) {
-    const pts = wobble(it, cel, .7), max = 2 + it.size * 24;
+    const pts = wobble(it, cel, 3.6), max = 2 + it.size * 24;
     g.globalCompositeOperation = 'source-over'; g.strokeStyle = g.fillStyle = it.color; g.lineCap = 'round';
     let w = max * .7;
     if (pts.length === 1) { g.beginPath(); g.arc(...pts[0], w / 2, 0, 7); g.fill(); }
@@ -174,7 +179,7 @@ const DRAW = {
   // Marker: one even line
   marker(g, it, cel) {
     g.globalCompositeOperation = 'source-over'; g.strokeStyle = it.color; g.lineCap = g.lineJoin = 'round';
-    g.lineWidth = 1 + it.size * 9; trace(g, wobble(it, cel, .6)); g.stroke();
+    g.lineWidth = 1 + it.size * 9; trace(g, wobble(it, cel, 3.2)); g.stroke();
   },
   // Dots: a spray of ink specks
   dots(g, it, cel) {
@@ -183,7 +188,7 @@ const DRAW = {
     it.pts.forEach(([x, y], i) => {
       for (let k = 0; k < 7; k++) {
         const n = i * 7 + k, a = noise(n, it.seed) * Math.PI, d = Math.abs(noise(n, it.seed + 50)) * r;
-        g.beginPath(); g.arc(x + Math.cos(a) * d + noise(n, cel + 90) * .35, y + Math.sin(a) * d + noise(n, cel + 95) * .35, .8 + Math.abs(noise(n, it.seed + 70)) * 1.7, 0, 7); g.fill();
+        g.beginPath(); g.arc(x + Math.cos(a) * d + noise(n, cel + 90) * 1.2, y + Math.sin(a) * d + noise(n, cel + 95) * 1.2, .8 + Math.abs(noise(n, it.seed + 70)) * 1.7, 0, 7); g.fill();
       }
     });
   },

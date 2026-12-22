@@ -3,14 +3,19 @@
 
 /* Hand-drawn jitter: three slightly different wobbles, swapped like animation cels */
 @keyframes boil{0%{filter:url(#boil-a)}33.3%{filter:url(#boil-b)}66.6%{filter:url(#boil-c)}100%{filter:url(#boil-a)}}
-.boil,.is-on:not(input),.link:hover span,.back:hover,.more:hover,.upload:hover span,.glyph:hover img{animation:boil 1.2s steps(1) infinite}
-.is-on:is(input)::-webkit-slider-thumb{animation:wiggle 1.2s steps(1) infinite}
-.is-on:is(input)::-moz-range-thumb{animation:wiggle 1.2s steps(1) infinite}
-@keyframes wiggle{0%{transform:translate(0,0)}25%{transform:translate(.005rem,-.006rem)}50%{transform:translate(-.005rem,.004rem)}75%{transform:translate(.003rem,.005rem)}}
+.boil,.link:hover span,.back:hover,.more:hover{animation:boil 1.2s steps(1) infinite}
+/* the tools panel on the drawing page stays still */
+
+/* The creature on the result page: a small, soft wobble */
+@keyframes quiver{0%{filter:url(#quiver-a)}33.3%{filter:url(#quiver-b)}66.6%{filter:url(#quiver-c)}100%{filter:url(#quiver-a)}}
+.stack-result .over .creature{animation:quiver .9s steps(1) infinite}
+
+/* The tire on Home and Choose: the same soft wobble, barely there */
+.home .tire,.choose .tire{animation:quiver .9s steps(1) infinite}
 
 /* Ticker: moves by one of its three repeats */
 @keyframes ticker{to{transform:translateX(calc(100%/3))}}
-.ticker-track{animation:ticker 75s linear 1.5s infinite}
+.ticker-track{animation:ticker 62s linear 1.5s infinite}
 .ticker:hover .ticker-track{animation-play-state:paused}
 
 /* Bird: wings beat about the body, then it leaves the frame and comes back */
@@ -54,9 +59,14 @@
 }
 
 /* Hover: black turns to paper, in the design's own two colours */
-@media (hover:hover){
-  .tab:hover,.part-btn:hover,.solid:hover{background-color:var(--paper)!important;color:var(--black)}
-  .tab:hover,.part-btn:hover,.solid:hover{border-color:var(--black);box-shadow:inset 0 0 0 .01rem var(--black)}
+/* Hover on black buttons: a paper-coloured circle grows from where the mouse came in until it fills the button,
+   with the label in black and a thin black outline; it shrinks back towards where the mouse left. See js/chrome.js */
+.ink{position:absolute;inset:0;pointer-events:none;background:var(--paper);color:var(--black);box-shadow:inset 0 0 0 .01rem var(--black);
+  clip-path:circle(0 at var(--ix,50%) var(--iy,50%));transition:clip-path .45s cubic-bezier(.3,.7,.2,1)}
+.inked>.ink{clip-path:circle(var(--ir,150%) at var(--ix,50%) var(--iy,50%))}
+.tab-home>.ink{display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){.ink{transition:none}}
+@media (max-aspect-ratio:1/1){.ink{display:none}}   /* no hover on the phone and tablet layout */
 }
 @media (prefers-reduced-motion:reduce){
   .is-on{outline:.015rem solid var(--black);outline-offset:.03rem}
@@ -74,3 +84,24 @@
 .melt-grain{mix-blend-mode:overlay;opacity:min(1,var(--k,0)*1.6);image-rendering:pixelated;background-size:192px}
 .melt-ink{-webkit-backdrop-filter:contrast(calc(1.25 + var(--k,0)*5));backdrop-filter:contrast(calc(1.25 + var(--k,0)*5))}
 .melt-paper{background:var(--paper);mix-blend-mode:multiply}
+
+/* Result → gallery: driven by --p (0 → 1) over the first screen of scrolling, see js/result.js */
+@media (prefers-reduced-motion:no-preference){
+  .screen .lift{translate:calc(var(--p,0)*1.6rem) calc(var(--p,0)*-.4rem);opacity:calc(1 - var(--p,0)*1.5)}
+  .stack-result{transform-origin:6.03rem 4.68rem;
+    transform:translateY(calc(var(--p,0)*-1.6rem)) rotate(calc(var(--p,0)*-6deg)) scale(calc(1 - var(--p,0)*.4))}
+  .stack-result .under{rotate:calc(var(--p,0)*-11deg);translate:calc(var(--p,0)*-.9rem) calc(var(--p,0)*.25rem)}
+  .stack-result .over{rotate:calc(var(--p,0)*7deg);translate:calc(var(--p,0)*.5rem) 0}
+  .screen .more{opacity:calc(.55 - var(--p,0)*1.65)}
+  .gallery .sheet,.gallery h2{transition:transform .5s cubic-bezier(.2,.9,.25,1),translate .75s cubic-bezier(.2,.9,.25,1) calc(var(--d,0)*1ms),rotate .75s cubic-bezier(.2,.9,.25,1) calc(var(--d,0)*1ms),opacity .35s calc(var(--d,0)*1ms)}
+  /* each card slides in from its own side and settles */
+  .gallery .item:not(.in) .under{translate:calc(var(--side,1)*1.6rem) calc(.6rem - (1 - var(--side,1)*var(--side,1))*1.8rem);rotate:calc(var(--side,1)*-8deg - (1 - var(--side,1)*var(--side,1))*4deg);opacity:0}
+  .gallery .item:not(.in) .over{translate:calc(var(--side,1)*2.4rem) calc(.9rem - (1 - var(--side,1)*var(--side,1))*2.8rem);rotate:calc(var(--side,1)*12deg + (1 - var(--side,1)*var(--side,1))*7deg);opacity:0}
+  .gallery .item:not(.in) h2{translate:0 .3rem;opacity:0}
+  .gallery .item.in .over{transition-delay:calc(var(--d,0)*1ms + 90ms)}
+  .gallery .item.in h2{transition-delay:calc(var(--d,0)*1ms + 260ms)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-aspect-ratio:1/1){
+  .stack-result{transform-origin:1.95rem 4.55rem}
+  .screen .lift{translate:calc(var(--p,0)*1rem) calc(var(--p,0)*-.3rem)}
+}
