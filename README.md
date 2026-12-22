@@ -2,19 +2,17 @@
 
 Plain HTML, CSS and JavaScript. No build step, no libraries.
 
-## Files to open
+## Open it
 - `dimyon-one-file.html`: the whole site in one file. Double-click to open it, no server or internet needed.
-- `animations-guide.html`: every animation, live, with its values and code.
+- `index.html`: the same site as separate files, for editing. The scripts are modules, so it needs a web server, not a double-click:
 
-## Run it
-The scripts are modules, so open it through a web server, not by double-click:
+      npx serve .
+      # or: python3 -m http.server
 
-    npx serve .
+  To put it online, upload the folder to any static host, or use GitHub Pages (Settings › Pages › deploy from `main`).
+- `animations-guide.html`: every animation, live, with its values and code. Opens with a double-click.
 
-It also works on GitHub Pages: Settings › Pages › deploy from the `main` branch.
-    # or: python3 -m http.server
-
-To put it online, upload the whole folder to any static host.
+`dimyon-one-file.html` is built from the other files. After editing them, rebuild it or stop using it.
 
 ## Files
 - `index.html`: all pages. Each element carries its Figma numbers: `--x --y --w --h` for the 1440 frame, `--mx --my --mw --mh` for the 390 frame.
@@ -28,8 +26,7 @@ To put it online, upload the whole folder to any static host.
 - `js/studio.js`: drawing, timer, photo upload, fold.
 - `js/creatures.js`: joining parts, names, saving.
 - `js/result.js`: result page and gallery.
-
-`animations-guide.html` shows every animation live, with its values and code. It opens with a double-click.
+- `assets/`: images from the Figma file. `fonts/`: Haim and FrankRuhl.
 
 ## Good to know
 - Creatures are saved in the visitor's own browser (IndexedDB). To share them between devices, replace the methods of `Store` in `js/creatures.js` with calls to a server.

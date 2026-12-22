@@ -64,10 +64,6 @@ const flash = (btn, text) => {
 };
 async function save() {
   const c = currentCreature(), blob = await creaturePng(c), filename = nameOf(c) + '.png';
-  if (window.claude?.use) {                       // preview inside Claude
-    const dl = await window.claude.use('downloads');
-    if (dl) { try { await dl.save({filename, data: blob}); } catch { /* viewer said no */ } return; }
-  }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
