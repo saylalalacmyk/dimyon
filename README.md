@@ -1,38 +1,45 @@
-# Dimyon conference website
+<div dir="rtl">
 
-Plain HTML, CSS and JavaScript. No build step, no libraries.
+# האתר של כנס דמיון
 
-## Open it
-- `dimyon-one-file.html`: the whole site in one file. Double-click to open it, no server or internet needed.
-- `index.html`: the same site as separate files, for editing. The scripts are modules, so it needs a web server, not a double-click:
+HTML, CSS ו‑JavaScript רגילים. בלי שלב בנייה ובלי ספריות.
 
-      npx serve .
-      # or: python3 -m http.server
+## איך פותחים
+- `dimyon-one-file.html`: כל האתר בקובץ אחד. פותחים בלחיצה כפולה, בלי שרת ובלי אינטרנט.
+- `index.html`: אותו אתר מחולק לקבצים, לעריכה. הסקריפטים הם מודולים, ולכן צריך שרת ולא לחיצה כפולה:
 
-  To put it online, upload the folder to any static host, or use GitHub Pages (Settings › Pages › deploy from `main`).
-- `animations-guide.html`: every animation, live, with its values and code. Opens with a double-click.
+```
+npx serve .
+# או: python3 -m http.server
+```
 
-`dimyon-one-file.html` is built from the other files. After editing them, rebuild it or stop using it.
+  כדי לשים אותו באוויר: מעלים את התיקייה לכל אחסון סטטי, או משתמשים ב‑GitHub Pages (Settings › Pages › deploy from `main`).
+- `animations-guide.html`: כל אנימציה, חיה, עם הערכים והקוד שלה. נפתח בלחיצה כפולה.
 
-## Files
-- `index.html`: all pages. Each element carries its Figma numbers: `--x --y --w --h` for the 1440 frame, `--mx --my --mw --mh` for the 390 frame.
-- `css/base.css`: fonts, colours, placement. `1rem` = 100 Figma pixels.
-- `css/pages.css`: each page, then the mobile rules.
-- `css/motion.css`: CSS animations.
-- `js/main.js`: moving between pages.
-- `js/chrome.js`: back grid, ticker, changing icons.
-- `js/points.js`: dots behind the Home page.
-- `js/transition.js`: grain page transition.
-- `js/studio.js`: drawing, timer, photo upload, fold.
-- `js/creatures.js`: joining parts, names, saving.
-- `js/starter-parts.js`: heads, bodies and legs that are there from the start, so the first visitors' parts have something to join. Made by the site itself, see below.
-- `js/result.js`: result page, gallery (zooms out from 3 to 6 cards a row on scroll, 1 to 3 on mobile), save, share, print.
-- `assets/`: images from the Figma file. `fonts/`: Haim and FrankRuhl.
+את `dimyon-one-file.html` בונים מהקבצים האחרים. אחרי שעורכים אותם צריך לבנות אותו מחדש, או להפסיק להשתמש בו.
 
-## Good to know
-- Creatures are saved in the visitor's own browser (IndexedDB). To share them between devices, replace the methods of `Store` in `js/creatures.js` with calls to a server.
-- Mobile layout is used when the screen is taller than it is wide.
-- All motion stops when the system asks for reduced motion.
-- The fonts are licensed. Check the licence before publishing.
-- Starter parts: draw some heads, bodies and legs on the site, then open it with `#export-parts` at the end of the address (for example `index.html#export-parts`). The browser downloads a new `starter-parts.js` with every part drawn in that browser plus the ones already in the file. Put it in `js/` in place of the old one.
-- Printing: the print button prints the sheet and the name on one A4 page. On a computer at the event, start Chrome with `--kiosk --kiosk-printing` and it prints straight to the default printer, with no dialog.
+## הקבצים
+- `index.html`: כל העמודים. לכל אלמנט יש את המספרים שלו מפיגמה: `--x --y --w --h` לפריים של 1440, ו‑`--mx --my --mw --mh` לפריים של 390.
+- `css/base.css`: פונטים, צבעים, מיקום. `1rem` = 100 פיקסלים בפיגמה.
+- `css/pages.css`: כל עמוד, ואחר כך הכללים לנייד ולטאבלט.
+- `css/motion.css`: אנימציות CSS וריחוף על כפתורים.
+- `js/main.js`: מעבר בין עמודים, והשאלה "לצאת?" כשיוצאים מציור.
+- `js/chrome.js`: רשת הרקע, הטיקר, האייקונים המתחלפים, הריחוף על כפתורים.
+- `js/points.js`: הנקודות מאחורי עמוד הבית.
+- `js/transition.js`: מעבר הגרעינים בין עמודים.
+- `js/studio.js`: ציור, טיימר, העלאת תמונה, קיפול.
+- `js/creatures.js`: חיבור החלקים ליצור אחד, שמות, שמירה.
+- `js/starter-parts.js`: ראשים, גופים ורגליים שקיימים מההתחלה, כדי שלחלקים של המבקרים הראשונים יהיה למה להתחבר. האתר עצמו יוצר את הקובץ, ראו למטה.
+- `js/result.js`: דף התוצאה, הגלריה, שמירה, שיתוף, הדפסה.
+- `assets/`: תמונות מקובץ הפיגמה. `fonts/`: הפונטים Haim ו‑FrankRuhl.
+
+## טוב לדעת
+- היצורים נשמרים בדפדפן של כל מבקר (IndexedDB). כדי שיצורים מכל המכשירים יופיעו באותה גלריה, צריך להחליף את הפונקציות של `Store` ב‑`js/creatures.js` בקריאות לשרת.
+- תצוגת הנייד מופיעה כשהמסך גבוה יותר מרוחבו. בטאבלט עומד (רוחב 600px ומעלה) כל הפריים של 390 × 844 נכנס למסך.
+- כל התנועה נעצרת כשמערכת ההפעלה מבקשת להפחית תנועה.
+- לפונטים יש רישיון. צריך לבדוק את הרישיון לפני שמעלים את האתר.
+- חלקי פתיחה: מציירים באתר כמה ראשים, גופים ורגליים, ואז פותחים אותו עם `#export-parts` בסוף הכתובת (למשל `index.html#export-parts`). הדפדפן מוריד `starter-parts.js` חדש, עם כל החלקים שצוירו בדפדפן הזה ועם אלה שכבר בקובץ. שמים אותו בתיקייה `js/` במקום הקודם.
+- הדפסה: כפתור ההדפסה מדפיס את הדף עם היצור ואת השם שלו על עמוד A4 אחד. במחשב בכנס, פותחים את כרום עם `--kiosk --kiosk-printing` והוא מדפיס ישר למדפסת ברירת המחדל, בלי חלון הדפסה.
+- דף ריק לא נשמר: מי שמקפל בלי לצייר רואה תוצאה, אבל היא לא נשמרת ולא מופיעה בגלריה.
+
+</div>
