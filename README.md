@@ -1,26 +1,38 @@
-# דמיון · site
+# Dimyon conference website
 
-Open `index.html` in Chrome or Safari. No internet or server needed.
+Plain HTML, CSS and JavaScript. No build step, no libraries.
 
-## How it's built
-- **Every screen is your Figma frame, 1:1.** The "Desktop" and "MOBILE" sections were read straight from Figma: same positions, sizes, fonts and texts.
-  - The browser picks the phone layout when the window is narrow (under 760px) or upright.
-- `index.html` — the screens, generated from Figma. Don't edit by hand. If the design changes in Figma, ask Claude to regenerate it.
-- `assets/fig/` — images and vectors exported from those frames.
-- `fonts/` — Haim (Condensed) and FrankRuhl (Text, Light, Italic), copied from your Mac.
-- `js/layout.js` — generated; where the live parts sit (the paper, the sliders, the result stack, the gallery grid).
-- `js/app.js` — what happens:
-  - The nav.
-  - Choosing a part.
-  - The pop-up (the timer starts on מתחילים).
-  - Drawing, with a 60-second timer that pauses while you pick a photo.
-  - Folding, then the secret word.
-  - The result on its paper stack.
-  - Scrolling, which zooms out into everyone's creatures.
-  - Save and share.
-  - Settings are at the top of the file: `seconds`, `idleBackSec`, `starterCreatures`.
-- `js/stack-preset.js` — your Motion Studio paper-stack preset.
-- `parts/parts.js` — the starter drawings the creatures are made from.
-- Creatures are saved in the browser on this computer (IndexedDB).
+## Files to open
+- `dimyon-one-file.html`: the whole site in one file. Double-click to open it, no server or internet needed.
+- `animations-guide.html`: every animation, live, with its values and code.
 
-Esc = back to the home page. After 2 minutes with no touch it goes back home by itself.
+## Run it
+The scripts are modules, so open it through a web server, not by double-click:
+
+    npx serve .
+
+It also works on GitHub Pages: Settings › Pages › deploy from the `main` branch.
+    # or: python3 -m http.server
+
+To put it online, upload the whole folder to any static host.
+
+## Files
+- `index.html`: all pages. Each element carries its Figma numbers: `--x --y --w --h` for the 1440 frame, `--mx --my --mw --mh` for the 390 frame.
+- `css/base.css`: fonts, colours, placement. `1rem` = 100 Figma pixels.
+- `css/pages.css`: each page, then the mobile rules.
+- `css/motion.css`: CSS animations.
+- `js/main.js`: moving between pages.
+- `js/chrome.js`: back grid, ticker, changing icons.
+- `js/points.js`: dots behind the page.
+- `js/transition.js`: grain page transition.
+- `js/studio.js`: drawing, timer, photo upload, fold.
+- `js/creatures.js`: joining parts, names, saving.
+- `js/result.js`: result page and gallery.
+
+`animations-guide.html` shows every animation live, with its values and code. It opens with a double-click.
+
+## Good to know
+- Creatures are saved in the visitor's own browser (IndexedDB). To share them between devices, replace the methods of `Store` in `js/creatures.js` with calls to a server.
+- Mobile layout is used when the screen is taller than it is wide.
+- All motion stops when the system asks for reduced motion.
+- The fonts are licensed. Check the licence before publishing.

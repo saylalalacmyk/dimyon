@@ -1,0 +1,76 @@
+/* Everything that moves. Delete this file and the site is the still Figma frames. */
+@media (prefers-reduced-motion:no-preference){
+
+/* Hand-drawn jitter: three slightly different wobbles, swapped like animation cels */
+@keyframes boil{0%{filter:url(#boil-a)}33.3%{filter:url(#boil-b)}66.6%{filter:url(#boil-c)}100%{filter:url(#boil-a)}}
+.boil,.is-on:not(input),.link:hover span,.back:hover,.more:hover,.upload:hover span,.glyph:hover img{animation:boil 1.2s steps(1) infinite}
+.is-on:is(input)::-webkit-slider-thumb{animation:wiggle 1.2s steps(1) infinite}
+.is-on:is(input)::-moz-range-thumb{animation:wiggle 1.2s steps(1) infinite}
+@keyframes wiggle{0%{transform:translate(0,0)}25%{transform:translate(.005rem,-.006rem)}50%{transform:translate(-.005rem,.004rem)}75%{transform:translate(.003rem,.005rem)}}
+
+/* Ticker: moves by one of its three repeats */
+@keyframes ticker{to{transform:translateX(calc(100%/3))}}
+.ticker-track{animation:ticker 75s linear 1.5s infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+
+/* Bird: wings beat about the body, then it leaves the frame and comes back */
+@keyframes wing-far{0%,100%{transform:none}50%{transform:scaleY(.74) skewX(-3deg)}}
+@keyframes wing-near{0%,100%{transform:none}50%{transform:scaleY(.7) skewX(4deg)}}
+@keyframes glide{0%,100%{transform:none}50%{transform:translate(.03rem,.07rem)}}
+@keyframes fly{
+  0%,34%{transform:none;animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+  38%{transform:translate(-.35rem,-.22rem);animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+  54%{transform:translate(78vw,46vw)}
+  54.01%{transform:translate(-78vw,-46vw);animation-timing-function:cubic-bezier(.1,.5,.3,1)}
+  78%,100%{transform:none}
+}
+.bird{animation:fly 26s infinite}
+.bird-body img:nth-child(1){animation:wing-far 1.9s ease-in-out infinite}
+.bird-body img:nth-child(3){animation:wing-near 1.9s ease-in-out infinite}
+.bird-body img:nth-child(2){animation:none}
+
+/* Menu: the two home bars shrink into the side tabs */
+.tab{transition:width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1),background-color .12s,color .12s}
+.tab span{transition:opacity .15s .05s}
+
+/* Paper stack */
+.stack .sheet{transition:transform .5s cubic-bezier(.2,.9,.25,1),translate .5s cubic-bezier(.2,.9,.25,1)}
+.stack:hover .over{transform:rotate(calc(var(--sr)*1deg - 1deg));translate:-.03rem -.02rem}
+.stack:hover .under{transform:rotate(calc(var(--sr)*1deg + 2deg));translate:.05rem .02rem}
+@keyframes drop{from{translate:0 -1.2rem;opacity:0}30%{opacity:1}}
+.stack.dealt .under{animation:drop .45s cubic-bezier(.2,.9,.3,1) backwards}
+.stack.dealt .over{animation:drop .5s .16s cubic-bezier(.2,.9,.3,1) backwards}
+@keyframes to-back{0%{z-index:2}48%{translate:-5.6rem -.3rem;rotate:-9deg;z-index:2}50%{z-index:0}100%{translate:0;rotate:none;z-index:0}}
+.stack.shuffle .over{animation:to-back .6s cubic-bezier(.45,0,.3,1) both}
+@media (max-aspect-ratio:1/1){@keyframes to-back{0%{z-index:2}48%{translate:-3.4rem -.2rem;rotate:-9deg;z-index:2}50%{z-index:0}100%{translate:0;rotate:none;z-index:0}}}
+
+/* Folding */
+@keyframes fold{0%{transform:none}100%{transform:rotateX(180deg)}}
+.flap{animation:fold .8s cubic-bezier(.6,0,.3,1) both}
+
+/* Pop-ups */
+@keyframes card-in{from{transform:translateY(.3rem) rotate(-1.5deg);opacity:0}}
+.card[open]{animation:card-in .3s cubic-bezier(.2,.9,.3,1)}
+}
+
+/* Hover: black turns to paper, in the design's own two colours */
+@media (hover:hover){
+  .tab:hover,.part-btn:hover,.solid:hover{background-color:var(--paper)!important;color:var(--black)}
+  .tab:hover,.part-btn:hover,.solid:hover{border-color:var(--black);box-shadow:inset 0 0 0 .01rem var(--black)}
+}
+@media (prefers-reduced-motion:reduce){
+  .is-on{outline:.015rem solid var(--black);outline-offset:.03rem}
+}
+
+/* Page transition, driven by --k on <html> from 0 (clear) to 1 (melted). See js/transition.js
+   The page's own layers blur; three layers above turn the soft edges into grain. */
+.melting :is(main,.ticker,.tab),.melting body>:is(.grid,.points){filter:blur(calc(var(--k,0)*.11rem));will-change:filter}  /* will-change: without it Chrome can drop a layer for a frame */
+.melting .boil{animation-play-state:paused}
+.melting main{overflow:clip}                      /* keeps the tire from widening the page */
+.melting .aside{translate:0 var(--scrolled,0)}   /* a blurred parent would unpin the fixed column */
+.melt{display:none}
+.melting .melt{display:contents}
+.melt i{position:fixed;inset:0;pointer-events:none;z-index:50}
+.melt-grain{mix-blend-mode:overlay;opacity:min(1,var(--k,0)*1.6);image-rendering:pixelated;background-size:192px}
+.melt-ink{-webkit-backdrop-filter:contrast(calc(1.25 + var(--k,0)*5));backdrop-filter:contrast(calc(1.25 + var(--k,0)*5))}
+.melt-paper{background:var(--paper);mix-blend-mode:multiply}
