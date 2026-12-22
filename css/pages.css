@@ -208,6 +208,9 @@ main{overflow-x:clip}
   .stack-result .under{--sx:195.03;--sy:449.6;--sr:-4.85}
   .stack-result .over{--sx:194.68;--sy:459.9;--sr:-1.06}
   .stack-result .over .creature{--cx:-3.5;--cy:3.89;--cr:-3.79}
+  /* Short screens: the buttons keep to the bottom (above the scroll hint) and the paper shrinks to fit
+     between the name and the buttons, its top edge staying put. --fit is set in result.js */
+  .stack-result{transform-origin:1.95rem 4.55rem;scale:var(--fit,1);translate:0 calc(var(--lower,0rem) - 2.41rem*(1 - var(--fit,1)))}
   .screen{min-height:7.2rem}
   .item h2{width:3rem;left:calc(var(--nr)*.01rem - 3rem);font-size:.52rem;line-height:.494rem}
   .item .stack{--sw:2.8665rem;--sh:3.9354rem}
@@ -242,7 +245,8 @@ main{overflow-x:clip}
   /* Choose: icons, question and buttons a little further from the text above */
   .choose :is(.icon,h1,.part-btn){translate:0 .2rem}
   /* Result: the paper and its buttons a little lower, nearer the scroll hint */
-  .result :is(.stack-result,.chip){translate:0 .3rem}
+  .result .chip{translate:0 .3rem}
+  .stack-result{--lower:.3rem}
   .draw .upload span{right:0;left:0;text-align:center}
   .draw .slider{--L:calc(195 + (var(--X) + var(--W)/2 - 195)*var(--f) - var(--W)*var(--f)/2);width:calc(var(--W)*var(--f)*.01rem)}
 }

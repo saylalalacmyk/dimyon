@@ -130,6 +130,15 @@ addEventListener('resize', () => {
   if (isMobile() !== wasMobile) { wasMobile = isMobile(); renderGallery(); } else { place(); layout(); }
 });
 
+/* ---------- Short phones ---------- */
+// The buttons sit 147px above the bottom of the screen; the paper (214px to 685px in the frame) shrinks to fit above them
+function fitPaper() {
+  const u = parseFloat(getComputedStyle(document.documentElement).fontSize) / 100;
+  const room = innerHeight / u - 147 - 12 - 214, k = isMobile() ? Math.max(.55, Math.min(1, room / 471)) : 1;
+  $('result-stack').style.setProperty('--fit', k.toFixed(3));
+}
+addEventListener('resize', fitPaper); fitPaper();
+
 /* ---------- Leaving the result for the gallery ---------- */
 // --p runs 0 → 1 over the first screen of scrolling: the sheets fan out and fall back, the name slides away
 const screen = document.querySelector('.result .screen');

@@ -290,6 +290,9 @@ main{overflow-x:clip}
   .stack-result .under{--sx:195.03;--sy:449.6;--sr:-4.85}
   .stack-result .over{--sx:194.68;--sy:459.9;--sr:-1.06}
   .stack-result .over .creature{--cx:-3.5;--cy:3.89;--cr:-3.79}
+  /* Short screens: the buttons keep to the bottom (above the scroll hint) and the paper shrinks to fit
+     between the name and the buttons, its top edge staying put. --fit is set in result.js */
+  .stack-result{transform-origin:1.95rem 4.55rem;scale:var(--fit,1);translate:0 calc(var(--lower,0rem) - 2.41rem*(1 - var(--fit,1)))}
   .screen{min-height:7.2rem}
   .item h2{width:3rem;left:calc(var(--nr)*.01rem - 3rem);font-size:.52rem;line-height:.494rem}
   .item .stack{--sw:2.8665rem;--sh:3.9354rem}
@@ -324,7 +327,8 @@ main{overflow-x:clip}
   /* Choose: icons, question and buttons a little further from the text above */
   .choose :is(.icon,h1,.part-btn){translate:0 .2rem}
   /* Result: the paper and its buttons a little lower, nearer the scroll hint */
-  .result :is(.stack-result,.chip){translate:0 .3rem}
+  .result .chip{translate:0 .3rem}
+  .stack-result{--lower:.3rem}
   .draw .upload span{right:0;left:0;text-align:center}
   .draw .slider{--L:calc(195 + (var(--X) + var(--W)/2 - 195)*var(--f) - var(--W)*var(--f)/2);width:calc(var(--W)*var(--f)*.01rem)}
 }
@@ -588,9 +592,9 @@ main{overflow-x:clip}
       <div class="lift">
         <p class="p frank" style="--x:1277;--y:96;--w:100;--fs:30;--mx:274;--my:137;--mw:100;--mfs:25.5;color:var(--ink)">תכירו:</p>
         <h1 class="p haim creature-name boil" id="result-name" style="--x:857;--y:117;--w:520;--fs:100;--lh:95;--mx:34;--my:161;--mw:340;--mfs:52;--mlh:49.4;color:var(--ink)"></h1>
-        <button class="p haim chip" id="save" style="--x:182;--y:645;--w:114;--h:53;--ty:6;--fs:40;--mx:256;--my:697;--mw:95;--mh:45;--mty:8;--mfs:30"><span>לשמור</span></button>
-        <button class="p haim chip" id="share" style="--x:181;--y:706;--w:114;--h:53;--ty:6;--fs:40;--mx:147;--my:697;--mw:95;--mh:45;--mty:8;--mfs:30"><span>לשתף</span></button>
-        <button class="p haim chip" id="print" style="--x:181;--y:768;--w:114;--h:53;--ty:6;--fs:40;--mx:38;--my:697;--mw:95;--mh:45;--mty:8;--mfs:30"><span>להדפיס</span></button>
+        <button class="p mb haim chip" id="save" style="--x:182;--y:645;--w:114;--h:53;--ty:6;--fs:40;--mx:236;--my:697;--mw:92;--mh:45;--mty:8;--mfs:30"><span>לשמור</span></button>
+        <button class="p mb haim chip" id="share" style="--x:181;--y:706;--w:114;--h:53;--ty:6;--fs:40;--mx:134;--my:697;--mw:92;--mh:45;--mty:8;--mfs:30"><span>לשתף</span></button>
+        <button class="p mb haim chip" id="print" style="--x:181;--y:768;--w:114;--h:53;--ty:6;--fs:40;--mx:32;--my:697;--mw:92;--mh:45;--mty:8;--mfs:30"><span>להדפיס</span></button>
         <span class="d-only">
           <i class="p icon" data-icon="hand" style="--x:71.5;--y:649;--w:90;--h:90"></i>
           <i class="p icon" data-icon="rock" style="--x:73;--y:742;--w:90;--h:90"></i>
@@ -1717,6 +1721,13 @@ addEventListener("resize", () => {
     layout();
   }
 });
+function fitPaper() {
+  const u2 = parseFloat(getComputedStyle(document.documentElement).fontSize) / 100;
+  const room = innerHeight / u2 - 147 - 12 - 214, k = isMobile() ? Math.max(0.55, Math.min(1, room / 471)) : 1;
+  $2("result-stack").style.setProperty("--fit", k.toFixed(3));
+}
+addEventListener("resize", fitPaper);
+fitPaper();
 var screen = document.querySelector(".result .screen");
 var ticking = false;
 addEventListener("scroll", () => {
