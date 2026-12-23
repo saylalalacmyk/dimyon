@@ -1,0 +1,40 @@
+# Words that may not name a part: one per line. The part gets its default word instead.
+# A line on its own blocks exactly that word. A line starting with * blocks it anywhere inside a longer one.
+# Vowel marks, final letters, punctuation and capitals are ignored.
+*שרמוט
+*כוסאמ
+*כוסאומ
+*כוסעמק
+*מזדיינ
+*זונה
+זין
+זיון
+זיונים
+לזיין
+קוקסינל
+מניאק
+בנזונה
+*היטלר
+נאצי
+נאצים
+ערבוש
+ערבושים
+כושי
+כושים
+*fuck
+*nigger
+*nigga
+*faggot
+*cunt
+*whore
+*hitler
+nazi
+shit
+bitch
+dick
+cock
+rape
+شرموطة
+كسمك
+*كسامك
+هتلر

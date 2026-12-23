@@ -1,68 +1,13 @@
-// Parts, creatures and where they are kept.
-// To share creatures between computers, replace the four Store methods with calls to a server.
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
-import STARTER from './starter-parts.js';
-export const PARTS = ['head', 'body', 'legs'];
-// A word for a part whose author left the name empty
-const WORD = {head: 'ירח', body: 'ספגטי', legs: 'רקיעה'};
+// Three parts become one creature: its name, its picture, its sheet of paper.
+import {PARTS} from './store.js';
 // An empty sheet: shown before anyone has drawn, and to fill the gallery's rows
 export const sampleCreature = {id: 'sample', head: null, body: null, legs: null};
-// Parts saved by an earlier version carried placeholder drawings: those count as missing
-const real = p => p && !p.sample ? p : null;
-
-let db = null;
-const run = (store, mode, fn) => new Promise((res, rej) => {
-  const q = fn(db.transaction(store, mode).objectStore(store));
-  q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
-});
-const memory = {parts: [], creatures: []};
-// Saved in the background: the page never waits for the browser's storage
-const keep = (store, item) => { if (db) run(store, 'readwrite', s => s.put(item)).catch(() => { /* storage full or blocked */ }); };
-export const Store = {
-  ready: new Promise(res => {
-    const done = () => res();
-    setTimeout(done, 1500);
-    try {
-      // Version 2 starts every browser clean: the test drawings made before launch are deleted once.
-      // Raise the number again only to wipe everything a second time.
-      const q = indexedDB.open('dimyon', 2);
-      q.onupgradeneeded = () => {
-        for (const name of ['parts', 'creatures']) {
-          if (q.result.objectStoreNames.contains(name)) q.result.deleteObjectStore(name);
-          q.result.createObjectStore(name, {keyPath: 'id'});
-        }
-      };
-      q.onsuccess = async () => {
-        db = q.result;
-        try { memory.parts = await run('parts', 'readonly', s => s.getAll()); memory.creatures = await run('creatures', 'readonly', s => s.getAll()); } catch { db = null; }
-        done();
-      };
-      q.onerror = q.onblocked = done;
-    } catch { done(); }        // private window: keep them until the page closes
-  }),
-  parts: part => [...STARTER, ...memory.parts].filter(p => p.part === part && p.src && !p.sample),
-  creatures: () => [...memory.creatures].sort((a, b) => b.at - a.at),
-  addPart(p) { memory.parts.push(p); keep('parts', p); },
-  addCreature(c) { memory.creatures.push(c); keep('creatures', c); },
-};
-
-const pick = list => list[Math.floor(Math.random() * list.length)];
-
-export function makeCreature(part, src, word, keep = true) {
-  const mine = {id: newId(), part, src: src || null, word: word || WORD[part]};
-  const creature = {id: newId(), at: Date.now()};
-  // the other two parts come from other people; a part nobody has drawn yet stays empty
-  for (const p of PARTS) creature[p] = p === part ? mine : (pick(Store.parts(p)) ?? null);
-  if (src) Store.addPart(mine);
-  if (keep) Store.addCreature(creature);
-  return creature;
-}
 
 // ירח + ספגטי + רקיעה = ירחספגטירקיעה. Final letters open up in the middle of a word.
 const OPEN = {ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ'};
 export const nameOf = c => {
-  const w = PARTS.map(p => real(c[p])?.word).filter(Boolean);
-  return w.map((s, i) => i < 2 ? s.replace(/[ךםןףץ]$/, m => OPEN[m]) : s).join('');
+  const w = PARTS.map(p => c[p]?.word).filter(Boolean);
+  return w.map((s, i) => i < w.length - 1 ? s.replace(/[ךםןףץ]$/, m => OPEN[m]) : s).join('');
 };
 
 /* ---------- Joining the parts ---------- */
@@ -87,11 +32,9 @@ function edge(img, side) {
   return [0, img.naturalWidth];
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const joined = new Map();
-
 async function compose(c) {
   const im = {};
-  for (const p of PARTS) { const part = real(c[p]); if (part?.src) im[p] = await load(part.src).catch(() => null); }
+  await Promise.all(PARTS.map(async p => { if (c[p]?.src) im[p] = await load(c[p].src).catch(() => null); }));
   if (!im.head && !im.body && !im.legs) return null;
   const at = {};                                    // per part: scale and top-left, in paper pixels
   const centre = PW / 2;
@@ -125,23 +68,38 @@ async function compose(c) {
     const a = at[p];
     g.drawImage(im[p], ox + a.x * k, oy + a.y * k, im[p].naturalWidth * a.s * k, im[p].naturalHeight * a.s * k);
   }
-  return cv.toDataURL('image/png');
+  return new Promise(res => cv.toBlob(b => { cv.width = cv.height = 0; res(b && URL.createObjectURL(b)); }, 'image/png'));
 }
-const picture = c => { if (!joined.has(c.id)) joined.set(c.id, compose(c)); return joined.get(c.id); };
+// The last pictures made are kept; older ones are let go, so a long scroll through the gallery does not fill the phone's memory
+const joined = new Map(), KEEP = 80;
+function picture(c) {
+  const done = joined.get(c.id) ?? compose(c).catch(() => null);
+  joined.delete(c.id); joined.set(c.id, done);       // most recent last
+  if (joined.size > KEEP) {
+    const [id, old] = joined.entries().next().value;
+    joined.delete(id); old.then(src => { if (src) setTimeout(() => URL.revokeObjectURL(src), 10000); });
+  }
+  return done;
+}
+// Gallery sheets are joined only when they come near the screen
+const near = new IntersectionObserver(seen => seen.forEach(e => {
+  if (e.isIntersecting) { near.unobserve(e.target); e.target.fill(); }
+}), {rootMargin: '100% 0px'});
 
-export function creatureEl(c) {
+function creatureEl(c, wait) {
   const box = document.createElement('div'); box.className = 'creature';
   const img = new Image(); img.alt = ''; img.draggable = false; img.hidden = true; box.append(img);
-  picture(c).then(src => { if (src) { img.src = src; img.hidden = false; } });
+  box.fill = () => picture(c).then(src => { if (src) { img.src = src; img.hidden = false; } });
+  if (wait) near.observe(box); else box.fill();
   return box;
 }
 
 // Two sheets, the upper one carrying the creature
-export function fillStack(el, c, beneath) {
+export function fillStack(el, c, beneath, wait) {
   const under = document.createElement('div'), over = document.createElement('div');
   under.className = 'sheet under'; over.className = 'sheet over';
   if (beneath) under.append(creatureEl(beneath));
-  over.append(creatureEl(c));
+  over.append(creatureEl(c, wait));
   el.replaceChildren(under, over);
 }
 
@@ -150,28 +108,10 @@ export async function creaturePng(c) {
   const k = 2, W = 516, H = 708, cv = document.createElement('canvas'); cv.width = W * k; cv.height = H * k;
   const g = cv.getContext('2d'); g.scale(k, k);
   g.fillStyle = '#d9d9d9'; g.fillRect(0, 0, W, H);
-  const paper = await load('assets/paper.png'), s = Math.max(W / paper.width, H / paper.height);
+  const paper = await load('assets/paper.webp'), s = Math.max(W / paper.width, H / paper.height);
   g.drawImage(paper, (W - paper.width * s) / 2, (H - paper.height * s) / 2, paper.width * s, paper.height * s);
   const joinedSrc = await picture(c);
   if (joinedSrc) { g.globalAlpha = .77; g.drawImage(await load(joinedSrc), 0, 0, W, H); }
   g.globalAlpha = 1; g.strokeRect(.5, .5, W - 1, H - 1);
   return new Promise(r => cv.toBlob(r, 'image/png'));
-}
-
-// Every part drawn in this browser, plus the starter parts already in the file, as a new starter-parts.js
-export function exportParts() {
-  const seen = new Set(), list = [];
-  for (const p of [...STARTER, ...memory.parts]) {
-    if (!p.src || p.sample || seen.has(p.id)) continue;
-    seen.add(p.id); list.push({id: p.id, part: p.part, word: p.word, src: p.src});
-  }
-  const text = `// Starter heads, bodies and legs, so the very first visitors' drawings have something to join.
-// Made by the site: open it with #export-parts at the end of the address to download a new one, and put it in js/.
-// ${list.filter(p => p.part === 'head').length} heads, ${list.filter(p => p.part === 'body').length} bodies, ${list.filter(p => p.part === 'legs').length} legs
-export default ${JSON.stringify(list, null, 1)};
-`;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], {type: 'text/javascript'})); a.download = 'starter-parts.js'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  return list.length;
 }

@@ -2,7 +2,7 @@
 import {drawGrid, buildTicker, startIcons, inkHover} from './chrome.js';
 import {cutPoints} from './points.js';
 import {Studio} from './studio.js';
-import {Store, makeCreature, exportParts} from './creatures.js';
+import {Store} from './store.js';
 import {melt} from './transition.js';
 import {showResult, renderGallery, currentCreature} from './result.js';
 
@@ -11,13 +11,12 @@ const $ = id => document.getElementById(id);
 const PART_NAMES = {head: 'הראש', body: 'הגוף', legs: 'הרגליים'};
 
 const studio = new Studio({onFold: () => $('name-it').showModal()});
-let part = 'body';
+let part = 'body', saving = false;
 
 // The page to show. Kept here as well as in the address, because some previews block address changes.
 let target = location.hash.slice(1) || 'home';
 
 function route() {
-  if (target === 'export-parts') { exportParts(); target = 'home'; }
   const hash = target;
   const [name, detail] = hash.split('-');
   const page = {gallery: 'result'}[name] ?? name;
@@ -33,7 +32,8 @@ function route() {
     part = PART_NAMES[detail] ? detail : 'body';
     $('board').dataset.part = part;            // shows the join marks for this part
     $('part-name').textContent = PART_NAMES[part];
-    studio.reset();
+    studio.reset(); saving = false;
+    Store.begin(part);
   }
   if (known === 'result') { showResult(currentCreature()); renderGallery(); }
 
@@ -44,7 +44,7 @@ function route() {
 
 // Change page through the grain. Clicks made meanwhile are picked up at the end.
 let busy = false, again = false;
-const viewOf = hash => ({gallery: 'result', 'export-parts': 'home'}[hash] ?? (hash || 'home'));
+const viewOf = hash => ({gallery: 'result'}[hash] ?? (hash || 'home'));
 let shown = null;
 async function navigate() {
   if (busy) { again = true; return; }
@@ -64,10 +64,11 @@ let pending = null;
 const losing = hash => root.dataset.view === 'draw' && viewOf(hash.split('-')[0]) !== 'draw' && studio.items.length > 0 && !studio.folded;
 $('leave-stay').addEventListener('click', () => $('leave').close());
 $('leave-go').addEventListener('click', () => { const hash = pending; pending = null; $('leave').close(); go(hash, true); });
-$('leave').addEventListener('close', () => { studio.paused = false; pending = null; });
+$('leave').addEventListener('close', () => { studio.hold('leave', false); pending = null; });
+function askToLeave(hash) { pending = hash; studio.hold('leave', true); if (!$('leave').open) $('leave').showModal(); $('leave').focus(); }
 
 const go = (hash, sure) => {
-  if (!sure && losing(hash)) { pending = hash; studio.paused = true; $('leave').showModal(); $('leave').focus(); return; }
+  if (!sure && losing(hash)) return askToLeave(hash);
   target = hash;
   try { if (location.hash !== '#' + hash) location.hash = hash; } catch { /* address blocked in this preview */ }
   navigate();
@@ -81,15 +82,18 @@ document.querySelector('.more').addEventListener('click', e => {
 
 $('start').addEventListener('click', () => $('how').close());
 $('how').addEventListener('close', () => { if (root.dataset.view === 'draw') studio.start(); });
+// The drawing is folded but not saved yet: this pop-up does not close with Esc (a second Esc closes it in Chrome, so it reopens)
 $('name-it').addEventListener('cancel', e => e.preventDefault());
+$('name-it').addEventListener('close', () => { if (!saving && root.dataset.view === 'draw' && studio.folded) $('name-it').showModal(); });
 
-function saveName() {
-  if (!$('name-it').open) return;
+async function saveName() {
+  if (!$('name-it').open || saving) return;
+  saving = true;                                            // until the next drawing begins
   const word = $('word').value.trim().split(/\s+/)[0];
-  const image = studio.export();        // null when the paper is empty
   $('word').value = '';
   $('name-it').close();
-  showResult(makeCreature(part, image, word, !!image), true);   // an empty paper is shown but not saved
+  const image = await studio.export();                      // null when the paper is empty
+  showResult(Store.add(part, image, word), true);           // an empty paper is shown but not saved
   go('result');
 }
 // A plain button, not a form: file previews block form submission
@@ -98,7 +102,9 @@ $('word').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isCompo
 
 addEventListener('hashchange', () => {        // back and forward buttons
   const hash = location.hash.slice(1) || 'home';
-  if (hash !== target) { target = hash; navigate(); }
+  if (hash === target) return;
+  if (losing(hash)) { history.pushState(null, '', '#' + target); return askToLeave(hash); }   // stay here until they answer
+  target = hash; navigate();
 });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]');
@@ -110,7 +116,6 @@ addEventListener('resize', drawGrid);
 buildTicker();
 startIcons();
 inkHover();
-await Store.ready;
 shown = viewOf(target);
 route();
 explain();

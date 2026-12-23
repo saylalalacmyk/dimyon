@@ -1,40 +1,25 @@
-// Point texture from the home frame: behind everything, cut away around text.
+// Point texture from the desktop Home frame: behind everything, cut away around text. Other pages have none.
 import {isMobile} from './chrome.js';
 const root = document.documentElement, canvas = document.querySelector('.points'), g = canvas.getContext('2d');
-const load = n => { const i = new Image(); i.src = `assets/points-${n}.png`; i.onload = () => cutPoints(); return i; };
-const trail = load('trail');
 const PAD = 16;                // clear space around text, in Figma pixels
-let u = 1, W = 0, H = 0, holes = [], drawn = null;
+let trail = null;
 
 export function cutPoints() {
-  u = parseFloat(getComputedStyle(root).fontSize) / 100; W = innerWidth; H = innerHeight;
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  canvas.width = W * dpr; canvas.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  holes = [];
-  const view = document.querySelector('.view:not([hidden])');
+  const on = !isMobile() && root.dataset.view === 'home';
+  canvas.hidden = !on;
+  if (!on) return;
+  if (!trail) { trail = new Image(); trail.onload = cutPoints; trail.src = 'assets/points-trail.webp'; }     // phones never download it
+  if (!trail.naturalWidth) return;
+  const u = parseFloat(getComputedStyle(root).fontSize) / 100, dpr = Math.min(2, devicePixelRatio || 1), p = PAD * u;
+  canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.drawImage(trail, -162 * u, 182 * u, 571.5 * u, 374 * u);
   // The conference title keeps the points around it, as in Figma
-  view?.querySelectorAll('.haim,.frank,.icon,.item h2,img.boil').forEach(el => {
-    if (el.closest('.title,.part-btn,.solid,.upload') || !el.getClientRects().length) return;
-    const pinned = !!el.closest('.aside');
-    let boxes = [el.getBoundingClientRect()];
-    if (!el.matches('.icon,img')) { const r = document.createRange(); r.selectNodeContents(el); boxes = [r.getBoundingClientRect()]; }  // whole paragraph, so nothing shows between lines
-    for (const b of boxes) if (b.width > 1) holes.push([b.left, b.top + (pinned ? 0 : scrollY), b.width, b.height, pinned]);
+  document.querySelectorAll('.home :is(.haim,.frank,.icon,img.boil)').forEach(el => {
+    if (el.closest('.title') || !el.getClientRects().length) return;
+    let b = el.getBoundingClientRect();
+    if (!el.matches('.icon,img')) { const r = document.createRange(); r.selectNodeContents(el); b = r.getBoundingClientRect(); }  // whole paragraph, so nothing shows between lines
+    if (b.width > 1) g.clearRect(b.left - p, b.top - p, b.width + 2 * p, b.height + 2 * p);
   });
-  drawn = null; draw();
 }
-function draw() {
-  if (drawn === scrollY) return;
-  drawn = scrollY;
-  g.clearRect(0, 0, W, H);
-  // As in Figma: only the trail on the desktop Home frame
-  if (!isMobile() && root.dataset.view === 'home' && trail.complete && trail.naturalWidth)
-    g.drawImage(trail, -162 * u, 182 * u, 571.5 * u, 374 * u);
-  const p = PAD * u;
-  for (const [x, y, w, h, pinned] of holes) {
-    const top = pinned ? y : y - scrollY;
-    if (top < H && top + h > 0) g.clearRect(x - p, top - p, w + 2 * p, h + 2 * p);
-  }
-}
-addEventListener('scroll', draw, {passive: true});
 addEventListener('resize', cutPoints);
 document.fonts.ready.then(cutPoints);

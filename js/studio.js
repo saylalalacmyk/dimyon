@@ -13,7 +13,7 @@ export class Studio {
     this.canvas = $('canvas');
     this.canvas.width = PW * 2; this.canvas.height = PH * 2;
     this.ctx = this.canvas.getContext('2d');
-    this.items = []; this.tool = 'brush'; this.color = '#111111'; this.erasing = false; this.cel = 0;
+    this.items = []; this.holds = new Set(); this.tool = 'brush'; this.color = '#111111'; this.erasing = false; this.cel = 0;
     this.bind(); this.mark();
   }
 
@@ -31,16 +31,19 @@ export class Studio {
     this.running = true; this.last = performance.now(); this.celAt = 0;
     const tick = now => {
       if (!this.running) return;
-      if (!this.paused) this.left = Math.max(0, this.left - Math.max(0, now - this.last));
+      if (!this.holds.size) this.left = Math.max(0, this.left - Math.max(0, now - this.last));
       this.last = now;
       this.showTime();
-      if (now - this.celAt > 190 && !still.matches) { this.celAt = now; this.cel = (this.cel + 1) % 3; this.paint(); }
+      if (now - this.celAt > 190 && !still.matches) { this.celAt = now; this.cel = (this.cel + 1) % 3; this.stale = true; }
+      if (this.stale) this.paint();             // at most once a frame, however fast the pen reports
       if (this.left <= 0) return this.fold();
       this.frame = requestAnimationFrame(tick);
     };
     this.frame = requestAnimationFrame(tick);
   }
-  stop() { this.running = false; this.paused = false; cancelAnimationFrame(this.frame); }
+  // The clock stands still while anything holds it: a photo being chosen, the "leave?" question
+  hold(why, on) { this.holds[on ? 'add' : 'delete'](why); }
+  stop() { this.running = false; this.holds.clear(); cancelAnimationFrame(this.frame); }
   showTime() {
     // minutes and seconds, 1:00 → 0:00, on every screen
     const sec = Math.ceil(this.left / 1000);
@@ -52,21 +55,21 @@ export class Studio {
     const c = this.canvas;
     const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * PW, (e.clientY - r.top) / r.height * PH]; };
     c.addEventListener('pointerdown', e => {
-      if (!this.running || e.button > 0) return;
-      c.setPointerCapture(e.pointerId);
+      if (!this.running || this.live || e.button > 0) return;      // one finger draws; a resting palm does not
+      c.setPointerCapture(e.pointerId); this.pointer = e.pointerId;
       const size = $('size-' + this.tool).valueAsNumber / 100;
       this.live = {tool: this.erasing ? 'eraser' : this.tool, color: this.color, size, pts: [at(e)], seed: this.items.length + 1};
-      this.items.push(this.live); this.paint();
+      this.items.push(this.live); this.stale = true;
     });
     c.addEventListener('pointermove', e => {
-      if (!this.live) return;
+      if (!this.live || e.pointerId !== this.pointer) return;
       for (const ev of (e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e])) {
         const p = at(ev), q = this.live.pts.at(-1);
         if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.5) this.live.pts.push(p);
       }
-      this.paint();
+      this.stale = true;
     });
-    for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, () => { this.live = null; });
+    for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, e => { if (e.pointerId === this.pointer) this.live = null; });
 
     document.querySelectorAll('.slider').forEach(s => {
       const pick = () => { this.tool = s.dataset.tool; this.erasing = false; this.mark(); };
@@ -81,20 +84,21 @@ export class Studio {
     $('eraser').addEventListener('click', () => { this.erasing = !this.erasing; this.mark(); });
     const undo = () => { this.items.pop(); this.live = null; this.paint(); };
     $('undo').addEventListener('click', undo);
-    addEventListener('keydown', e => { if (this.running && (e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); } });
+    // by the key's place, so it works with a Hebrew keyboard too
+    addEventListener('keydown', e => { if (this.running && (e.metaKey || e.ctrlKey) && !e.shiftKey && e.code === 'KeyZ') { e.preventDefault(); undo(); } });
     $('fold').addEventListener('click', () => this.fold());
 
     // The clock waits while a photo is being chosen
     const file = $('upload');
-    file.addEventListener('click', () => { this.paused = true; });
-    file.addEventListener('cancel', () => { this.paused = false; });
-    addEventListener('focus', () => setTimeout(() => { if (!this.loading) this.paused = false; }, 600));
+    file.addEventListener('click', () => this.hold('photo', true));
+    file.addEventListener('cancel', () => this.hold('photo', false));
+    addEventListener('focus', () => setTimeout(() => { if (!this.loading) this.hold('photo', false); }, 600));
     file.addEventListener('change', async () => {
-      const f = file.files[0]; file.value = '';
+      const f = file.files[0], items = this.items; file.value = '';
       this.loading = true;
-      try { if (f) { this.items.push({tool: 'photo', image: await loadPhoto(f)}); this.paint(); } }
+      try { if (f) { items.push({tool: 'photo', image: await loadPhoto(f)}); this.stale = true; } }     // items: this drawing, even if another has begun
       catch { /* not an image the browser can read: leave the page as it was */ }
-      this.loading = false; this.paused = false;
+      this.loading = false; this.hold('photo', false);
     });
   }
   // The active tool is the one that jitters
@@ -107,7 +111,7 @@ export class Studio {
 
   /* ---------- drawing ---------- */
   paint() {
-    const g = this.ctx;
+    const g = this.ctx; this.stale = false;
     g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, PW, PH);
     for (const it of this.items) DRAW[it.tool](g, it, this.cel);
     g.globalCompositeOperation = 'source-over';
@@ -120,7 +124,7 @@ export class Studio {
     const paper = document.querySelector('.board-paper');
     if (!still.matches) {
       const url = this.canvas.toDataURL();
-      const face = (cls, pos) => { const d = document.createElement('div'); d.className = cls; d.style.cssText = `background-image:url(${url}),url(assets/paper.png);background-size:100% 200%,cover;background-position:50% ${pos},50%;background-color:var(--sheet)`; return d; };
+      const face = (cls, pos) => { const d = document.createElement('div'); d.className = cls; d.style.cssText = `background-image:url(${url}),url(assets/paper.webp);background-size:100% 200%,cover;background-position:50% ${pos},50%;background-color:var(--sheet)`; return d; };
       const half = face('half', '0');
       const flap = document.createElement('div'); flap.className = 'flap';
       const back = document.createElement('div'); back.className = 'back sheet';
@@ -135,7 +139,7 @@ export class Studio {
     if (document.documentElement.dataset.view === 'draw') this.onFold();
   }
 
-  // The drawing without its empty margins, as a transparent PNG (null if nothing was drawn)
+  // The drawing without its empty margins, as a transparent PNG file (null if nothing was drawn)
   export() {
     this.cel = 0; this.paint();
     const {width: w, height: h} = this.canvas, px = this.ctx.getImageData(0, 0, w, h).data;
@@ -144,7 +148,7 @@ export class Studio {
     if (x1 < x0) return null;
     const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
     out.getContext('2d').drawImage(this.canvas, -x0, -y0);
-    return out.toDataURL('image/png');
+    return new Promise(res => out.toBlob(res, 'image/png'));
   }
 }
 

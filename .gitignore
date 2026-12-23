@@ -1,0 +1,6 @@
+# Drawings, database and server details stay out of git
+/uploads/
+/data/
+/backups/
+/.deploy.conf
+.DS_Store

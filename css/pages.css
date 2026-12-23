@@ -43,7 +43,7 @@ html[data-view=about] .tab-draw:not(:hover,:focus-visible) span{opacity:0}
 main{overflow-x:clip}
 .view{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
 .home,.choose{height:100vh;height:100dvh;overflow:hidden}
-.tire{background:url(../assets/tire.png) 0 0/100% 100%}
+.tire{background:url(../assets/tire.webp) 0 0/100% 100%}
 .tire-home{left:auto;right:calc((1440 - var(--X) - var(--W))*.01rem)}
 .points{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .icon{display:grid;place-items:center}
@@ -71,7 +71,7 @@ main{overflow-x:clip}
 .more{text-align:center;opacity:.55}   /* there, but quiet */
 
 /* ---------- Drawing ---------- */
-.sheet{background:url(../assets/paper.png) 50%/cover var(--sheet);border:.01rem solid var(--black)}
+.sheet{background:url(../assets/paper.webp) 50%/cover var(--sheet);border:.01rem solid var(--black)}
 .board{--bw:.02rem}   /* the paper's outline, also used by the fold */
 .board-paper{position:absolute;inset:.0779rem .0729rem .0567rem .0762rem;border-width:var(--bw);perspective:24rem}
 #canvas{position:absolute;inset:-.02rem;width:calc(100% + .04rem);height:calc(100% + .04rem);touch-action:none;display:block}
@@ -118,7 +118,7 @@ main{overflow-x:clip}
 .card{position:fixed;inset:0;max-width:none;max-height:none;margin:auto;padding:0;border:0;background:var(--paper);border-radius:.25rem;color:inherit;overflow:hidden}
 .card::backdrop{background:var(--veil)}
 .card:focus{outline:0}   /* the pop-up itself takes focus when it opens, so no ring appears on its buttons */
-.card-how{width:7.62rem;height:3.33rem}
+.card-how{width:7.62rem;height:3.7rem}
 .card-name{width:4.4rem;height:2.9rem}
 .card-leave{width:4.4rem;height:2.22rem}
 .ghost{background:var(--paper);color:var(--black);box-shadow:inset 0 0 0 .01rem var(--black)}
@@ -140,10 +140,9 @@ main{overflow-x:clip}
 
 .screen{position:relative;height:100vh;height:100dvh}
 .creature-name{transform-origin:100% 0}
-/* Gallery: a sticky window onto the grid; js/result.js zooms it out and scrolls it */
-.gallery{position:relative}
-.gallery-view{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
-.gallery-grid{position:absolute;left:50%;top:0;width:0;height:0;will-change:transform}
+/* Gallery: cards placed on one long table by js/result.js */
+.gallery{position:relative;overflow:clip}
+.gallery-grid{position:absolute;left:50%;top:0;width:0;height:0}
 .item{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 .item h2{position:absolute;width:6rem;left:calc(var(--nr)*.01rem - 6rem);top:calc(var(--nt)*.01rem);text-align:right;font:.5rem/.475rem Haim,sans-serif;font-stretch:75%;white-space:nowrap;color:var(--ink);transform-origin:100% 0}
 .item .stack{--sw:3.1532rem;--sh:4.329rem;left:0;top:0}
@@ -195,7 +194,7 @@ main{overflow-x:clip}
   .slider::-webkit-slider-thumb{width:.1409rem;height:.1409rem}
   .slider::-moz-range-thumb{width:.1409rem;height:.1409rem}
 
-  .card-how{width:3.58rem;height:3.253rem}
+  .card-how{width:3.58rem;height:3.753rem}
   .card-name{width:3.52rem;height:2.32rem;border-radius:.2rem}
   .card-leave{width:3.52rem;height:1.776rem;border-radius:.2rem}
   .word{padding:0 .128rem}
