@@ -31,6 +31,21 @@ function migrations(): array {
                 $add->execute([$id, $part, WORDS[$part], "$id.webp", hash_file('sha256', $f), filesize($f)]);
             }
         },
+        // 3: a word of its own for each starter part, instead of the same word for every head, body or legs
+        function (PDO $db) {
+            $set = $db->prepare('UPDATE parts SET word = ? WHERE id = ?');
+            foreach ([
+                'mxyzbv3ellkt23u80a9' => 'בלון',
+                'mxyzd1bbg5hqjor18qp' => 'מקרר',
+                'mxyzdvgxh7vvg16eejo' => 'קפיץ',
+                'mxyzf4csmkyzzvywy8h' => 'כרובית',
+                'mxyzfx5hm3ajesyq4nb' => 'קקטוס',
+                'mxyzgvvhunq7ccboi8o' => 'שבלול',
+                'mxyzi1kdq9xf0y46wsc' => 'נורה',
+                'mxyzji4pqtkrtsrpfb' => 'ארגז',
+                'mxyzk590645ntwo3tey' => 'מזלג',
+            ] as $id => $word) $set->execute([$word, $id]);
+        },
     ];
 }
 

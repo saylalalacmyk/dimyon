@@ -14,7 +14,7 @@ cd "$(dirname "$0")"
 
 FOLDERS=(api assets css fonts js)      # mirrored: a file deleted here is deleted there
 FILES=(index.html .htaccess)
-QUIET=(README.md animations-guide.html deploy.sh uploads data backups)   # stays here, no need to mention it
+QUIET=(README.md dimyon-one-file.html animations-guide.html deploy.sh uploads data backups)   # stays here, no need to mention it
 
 CONF=.deploy.conf
 say() { printf '%s\n' "$*"; }

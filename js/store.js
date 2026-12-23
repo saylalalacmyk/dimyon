@@ -6,10 +6,10 @@ export const PARTS = ['head', 'body', 'legs'];
 export const WORD = {head: 'ירח', body: 'ספגטי', legs: 'רקיעה'};
 // Only for when the server does not answer; the server has its own copy (assets/starter)
 const STARTER = [
-  'head-mxyzbv3ellkt23u80a9', 'head-mxyzf4csmkyzzvywy8h', 'head-mxyzi1kdq9xf0y46wsc',
-  'body-mxyzd1bbg5hqjor18qp', 'body-mxyzfx5hm3ajesyq4nb', 'body-mxyzji4pqtkrtsrpfb',
-  'legs-mxyzdvgxh7vvg16eejo', 'legs-mxyzgvvhunq7ccboi8o', 'legs-mxyzk590645ntwo3tey',
-].map(n => { const [part, id] = n.split('-'); return {id, part, word: WORD[part], src: `assets/starter/${n}.webp`}; });
+  ['head-mxyzbv3ellkt23u80a9', 'בלון'], ['head-mxyzf4csmkyzzvywy8h', 'כרובית'], ['head-mxyzi1kdq9xf0y46wsc', 'נורה'],
+  ['body-mxyzd1bbg5hqjor18qp', 'מקרר'], ['body-mxyzfx5hm3ajesyq4nb', 'קקטוס'], ['body-mxyzji4pqtkrtsrpfb', 'ארגז'],
+  ['legs-mxyzdvgxh7vvg16eejo', 'קפיץ'], ['legs-mxyzgvvhunq7ccboi8o', 'שבלול'], ['legs-mxyzk590645ntwo3tey', 'מזלג'],
+].map(([n, word]) => { const [part, id] = n.split('-'); return {id, part, word, src: `assets/starter/${n}.webp`}; });
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 const pick = list => list[Math.floor(Math.random() * list.length)];
