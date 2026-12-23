@@ -122,11 +122,11 @@
 <section class="view draw" data-page="draw" hidden>
   <div class="stage">
     <a class="p frank back m-only" href="#choose" style="--mx:318.8;--my:50;--mw:55.2;--mfs:20">→חזרה</a>
-    <h1 class="p haim" style="--x:997;--y:114;--w:380;--fs:80;--mx:174;--my:70;--mw:200;--mfs:40;color:var(--ink)">בחרתי ב: <span id="part-name">הגוף</span></h1>
-    <i class="p b icon" data-icon="face" data-gif style="--x:62;--y:123;--w:79;--h:79;--mx:16;--my:72;--mw:41;--mh:41"></i>
-    <output class="p b haim timer" id="timer" dir="ltr" style="--x:289;--y:110;--w:118;--fs:100;--mx:64;--my:70;--mw:78;--mfs:42">1:00</output>
+    <h1 class="p haim" style="--kx:787;--ky:103;--kw:380;--kfs:80;--x:997;--y:114;--w:380;--fs:80;--mx:174;--my:70;--mw:200;--mfs:40;color:var(--ink)">בחרתי ב: <span id="part-name">הגוף</span></h1>
+    <i class="p b icon" data-icon="face" data-gif style="--kx:66.1;--ky:123;--kw:65;--kh:65;--x:62;--y:123;--w:79;--h:79;--mx:16;--my:72;--mw:41;--mh:41"></i>
+    <output class="p b haim timer" id="timer" dir="ltr" style="--kx:237;--ky:103;--kw:118;--kfs:100;--x:289;--y:110;--w:118;--fs:100;--mx:64;--my:70;--mw:78;--mfs:42">1:00</output>
 
-    <div class="p b board" id="board" style="--x:454;--y:118;--w:531;--h:722;--mx:34;--my:125.41;--mw:318.6;--mh:442.79">
+    <div class="p b board" id="board" style="--kx:393;--ky:124;--kw:427.3;--kh:581;--x:454;--y:118;--w:531;--h:722;--mx:34;--my:125.41;--mw:318.6;--mh:442.79">
       <div class="board-paper sheet"><canvas id="canvas" aria-label="דף לציור"></canvas>
         <!-- where this part meets the others; shown for the chosen part only, never saved with the drawing -->
         <div class="joins" aria-hidden="true">
@@ -139,30 +139,30 @@
       <b></b><b></b><b></b><b></b>
     </div>
 
-    <div class="p b mb wide panel" style="--x:62;--y:220;--w:346.07;--h:516.32;--mx:37;--my:591;--mw:315.36;--mh:156.8"></div>
-    <label class="p b mb wide frank upload" style="--x:62;--y:220;--w:346.07;--h:62.8;--ty:20.93;--tr:125.85;--fs:18;--mx:37;--my:591;--mw:315.36;--mh:35.24;--mty:10.43;--mtr:107.36;--mfs:18"><span>+ העלאת תמונה</span><input type="file" id="upload" accept="image/*"></label>
+    <div class="p b mb wide panel" style="--kx:65;--ky:202.9;--kw:291.1;--kh:422.2;--x:62;--y:220;--w:346.07;--h:516.32;--mx:37;--my:591;--mw:315.36;--mh:156.8"></div>
+    <label class="p b mb wide frank upload" style="--kx:65;--ky:202.9;--kw:291.1;--kh:51.3;--kty:15.5;--kfs:18;--x:62;--y:220;--w:346.07;--h:62.8;--ty:20.93;--tr:125.85;--fs:18;--mx:37;--my:591;--mw:315.36;--mh:35.24;--mty:10.43;--mtr:107.36;--mfs:18"><span>+ העלאת תמונה</span><input type="file" id="upload" accept="image/*"></label>
 
-    <label class="p b mb frank tool-label" for="size-brush" style="--x:183.2;--y:316.29;--w:100;--fs:18;--mx:249.21;--my:638.57;--mw:100;--mfs:18">מכחול</label>
-    <input class="p b mb slider" type="range" id="size-brush" data-tool="brush" min="0" max="100" step="any" value="50.4" style="--x:82.93;--y:348.38;--w:300.55;--h:19.24;--mx:256.34;--my:664.99;--mw:85.74;--mh:14.09">
-    <span class="p b mb frank pm" aria-hidden="true" style="--x:78;--y:367.38;--w:20;--fs:22;--mx:252.34;--my:679;--mw:14;--mfs:17">+</span>
-    <span class="p b mb frank pm" aria-hidden="true" style="--x:368.5;--y:367.38;--w:20;--fs:22;--mx:332.08;--my:679;--mw:14;--mfs:17">−</span>
-    <label class="p b mb frank tool-label" for="size-marker" style="--x:183.2;--y:393.04;--w:100;--fs:18;--mx:147.91;--my:638.39;--mw:100;--mfs:18">טוש</label>
-    <input class="p b mb slider" type="range" id="size-marker" data-tool="marker" min="0" max="100" step="any" value="50.4" style="--x:82.93;--y:425.13;--w:300.55;--h:19.24;--mx:155.04;--my:664.99;--mw:85.74;--mh:14.09">
-    <span class="p b mb frank pm" aria-hidden="true" style="--x:78;--y:444.13;--w:20;--fs:22;--mx:151.04;--my:679;--mw:14;--mfs:17">+</span>
-    <span class="p b mb frank pm" aria-hidden="true" style="--x:368.5;--y:444.13;--w:20;--fs:22;--mx:230.78;--my:679;--mw:14;--mfs:17">−</span>
-    <label class="p b mb frank tool-label" for="size-dots" style="--x:183.2;--y:469.79;--w:100;--fs:18;--mx:43.96;--my:638.39;--mw:100;--mfs:18">נקודות</label>
-    <input class="p b mb slider" type="range" id="size-dots" data-tool="dots" min="0" max="100" step="any" value="50.4" style="--x:82.93;--y:500.48;--w:300.55;--h:19.24;--mx:51.09;--my:664.99;--mw:85.74;--mh:14.09">
-    <span class="p b mb frank pm" aria-hidden="true" style="--x:78;--y:519.48;--w:20;--fs:22;--mx:47.09;--my:679;--mw:14;--mfs:17">+</span>
-    <span class="p b mb frank pm" aria-hidden="true" style="--x:368.5;--y:519.48;--w:20;--fs:22;--mx:126.83;--my:679;--mw:14;--mfs:17">−</span>
+    <label class="p b mb frank tool-label" for="size-brush" style="--kx:263.3;--ky:281.7;--kw:100;--kfs:18;--x:183.2;--y:316.29;--w:100;--fs:18;--mx:249.21;--my:638.57;--mw:100;--mfs:18">מכחול</label>
+    <input class="p b mb slider" type="range" id="size-brush" data-tool="brush" min="0" max="100" step="any" value="50.4" style="--kx:82.6;--ky:307.9;--kw:252.8;--kh:15.7;--x:82.93;--y:348.38;--w:300.55;--h:19.24;--mx:256.34;--my:664.99;--mw:85.74;--mh:14.09">
+    <span class="p b mb frank pm" aria-hidden="true" style="--kx:76;--ky:323;--kw:16;--kfs:18;--x:78;--y:367.38;--w:20;--fs:22;--mx:252.34;--my:679;--mw:14;--mfs:17">+</span>
+    <span class="p b mb frank pm" aria-hidden="true" style="--kx:326;--ky:323;--kw:16;--kfs:18;--x:368.5;--y:367.38;--w:20;--fs:22;--mx:332.08;--my:679;--mw:14;--mfs:17">−</span>
+    <label class="p b mb frank tool-label" for="size-marker" style="--kx:270.3;--ky:344.4;--kw:100;--kfs:18;--x:183.2;--y:393.04;--w:100;--fs:18;--mx:147.91;--my:638.39;--mw:100;--mfs:18">טוש</label>
+    <input class="p b mb slider" type="range" id="size-marker" data-tool="marker" min="0" max="100" step="any" value="50.4" style="--kx:82.6;--ky:370.7;--kw:252.8;--kh:15.7;--x:82.93;--y:425.13;--w:300.55;--h:19.24;--mx:155.04;--my:664.99;--mw:85.74;--mh:14.09">
+    <span class="p b mb frank pm" aria-hidden="true" style="--kx:76;--ky:386;--kw:16;--kfs:18;--x:78;--y:444.13;--w:20;--fs:22;--mx:151.04;--my:679;--mw:14;--mfs:17">+</span>
+    <span class="p b mb frank pm" aria-hidden="true" style="--kx:326;--ky:386;--kw:16;--kfs:18;--x:368.5;--y:444.13;--w:20;--fs:22;--mx:230.78;--my:679;--mw:14;--mfs:17">−</span>
+    <label class="p b mb frank tool-label" for="size-dots" style="--kx:262.1;--ky:407.2;--kw:100;--kfs:18;--x:183.2;--y:469.79;--w:100;--fs:18;--mx:43.96;--my:638.39;--mw:100;--mfs:18">נקודות</label>
+    <input class="p b mb slider" type="range" id="size-dots" data-tool="dots" min="0" max="100" step="any" value="50.4" style="--kx:82.6;--ky:432.3;--kw:252.8;--kh:15.7;--x:82.93;--y:500.48;--w:300.55;--h:19.24;--mx:51.09;--my:664.99;--mw:85.74;--mh:14.09">
+    <span class="p b mb frank pm" aria-hidden="true" style="--kx:76;--ky:448;--kw:16;--kfs:18;--x:78;--y:519.48;--w:20;--fs:22;--mx:47.09;--my:679;--mw:14;--mfs:17">+</span>
+    <span class="p b mb frank pm" aria-hidden="true" style="--kx:326;--ky:448;--kw:16;--kfs:18;--x:368.5;--y:519.48;--w:20;--fs:22;--mx:126.83;--my:679;--mw:14;--mfs:17">−</span>
 
-    <button class="p b mb swatch grey" data-color="#7b7a7a" aria-label="אפור" style="--x:138;--y:566;--w:45;--h:45;--mx:60.78;--my:695.65;--mw:36;--mh:36"></button>
-    <button class="p b mb swatch black" data-color="#111111" aria-label="שחור" style="--x:212;--y:566;--w:45;--h:45;--mx:119.98;--my:695.65;--mw:36;--mh:36"></button>
-    <button class="p b mb swatch white" data-color="#ffffff" aria-label="לבן" style="--x:286;--y:566;--w:45;--h:45;--mx:179.18;--my:695.65;--mw:36;--mh:36"></button>
+    <button class="p b mb swatch grey" data-color="#7b7a7a" aria-label="אפור" style="--kx:110;--ky:487;--kw:45;--kh:45;--x:138;--y:566;--w:45;--h:45;--mx:60.78;--my:695.65;--mw:36;--mh:36"></button>
+    <button class="p b mb swatch black" data-color="#111111" aria-label="שחור" style="--kx:184;--ky:487;--kw:45;--kh:45;--x:212;--y:566;--w:45;--h:45;--mx:119.98;--my:695.65;--mw:36;--mh:36"></button>
+    <button class="p b mb swatch white" data-color="#ffffff" aria-label="לבן" style="--kx:258;--ky:487;--kw:45;--kh:45;--x:286;--y:566;--w:45;--h:45;--mx:179.18;--my:695.65;--mw:36;--mh:36"></button>
 
-    <button class="p b mb glyph" id="undo" aria-label="ביטול הפעולה האחרונה" style="--x:135.96;--y:660.96;--w:48.84;--h:40.47;--mx:262.51;--my:704.46;--mw:23.78;--mh:19.38"><img alt="" src="assets/undo.svg"></button>
-    <button class="p b mb glyph" id="eraser" aria-label="מחק" style="--x:293.65;--y:658.17;--w:50.24;--h:43.08;--mx:310.84;--my:702.7;--mw:24.73;--mh:21.21"><img alt="" src="assets/eraser.svg"></button>
+    <button class="p b mb glyph" id="undo" aria-label="ביטול הפעולה האחרונה" style="--kx:127.2;--ky:563.5;--kw:41.1;--kh:33.1;--x:135.96;--y:660.96;--w:48.84;--h:40.47;--mx:262.51;--my:704.46;--mw:23.78;--mh:19.38"><img alt="" src="assets/undo.svg"></button>
+    <button class="p b mb glyph" id="eraser" aria-label="מחק" style="--kx:259.9;--ky:561.2;--kw:42.3;--kh:35.2;--x:293.65;--y:658.17;--w:50.24;--h:43.08;--mx:310.84;--my:702.7;--mw:24.73;--mh:21.21"><img alt="" src="assets/eraser.svg"></button>
 
-    <button class="p b mb wide solid haim" id="fold" style="--x:62;--y:771.2;--w:346.07;--h:62.8;--ty:16.54;--fs:30;--mx:16;--my:767.2;--mw:358;--mh:50;--mty:7;--mfs:35"><span>לקפל</span></button>
+    <button class="p b mb wide solid haim" id="fold" style="--kx:65;--ky:652.7;--kw:291.1;--kh:51.3;--kty:12;--kfs:30;--x:62;--y:771.2;--w:346.07;--h:62.8;--ty:16.54;--fs:30;--mx:16;--my:767.2;--mw:358;--mh:50;--mty:7;--mfs:35"><span>לקפל</span></button>
   </div>
 </section>
 
@@ -171,24 +171,24 @@
   <div class="screen">
     <div class="stage">
       <span class="result-icons" data-row>
-        <i class="p icon" data-icon="face" data-gif style="--x:203;--y:103;--w:83;--h:83;--mx:306;--my:50;--mw:72;--mh:72"></i>
-        <i class="p icon" data-icon="ghost" style="--x:100.9;--y:103;--w:83;--h:83;--mx:219.5;--my:50;--mw:72;--mh:72"></i>
-        <i class="p icon" data-icon="arch" data-gif style="--x:-12.6;--y:103.5;--w:83;--h:83;--mx:123.5;--my:50.5;--mw:72;--mh:72"></i>
-        <i class="p icon" data-icon="hands" style="--x:-133.7;--y:103;--w:83;--h:83;--mx:21;--my:50;--mw:72;--mh:72"></i>
+        <i class="p icon" data-icon="face" data-gif style="--kx:203.05;--ky:102.85;--kw:83;--kh:83;--x:203;--y:103;--w:83;--h:83;--mx:306;--my:50;--mw:72;--mh:72"></i>
+        <i class="p icon" data-icon="ghost" style="--kx:100.85;--ky:102.85;--kw:83;--kh:83;--x:100.9;--y:103;--w:83;--h:83;--mx:219.5;--my:50;--mw:72;--mh:72"></i>
+        <i class="p icon" data-icon="arch" data-gif style="--kx:-12.6;--ky:103.45;--kw:83;--kh:83;--x:-12.6;--y:103.5;--w:83;--h:83;--mx:123.5;--my:50.5;--mw:72;--mh:72"></i>
+        <i class="p icon" data-icon="hands" style="--kx:-133.7;--ky:102.9;--kw:83;--kh:83;--x:-133.7;--y:103;--w:83;--h:83;--mx:21;--my:50;--mw:72;--mh:72"></i>
       </span>
       <div class="lift">
-        <p class="p frank" style="--x:1277;--y:96;--w:100;--fs:30;--mx:274;--my:137;--mw:100;--mfs:25.5;color:var(--ink)">תכירו:</p>
-        <h1 class="p haim creature-name boil" id="result-name" style="--x:857;--y:117;--w:520;--fs:100;--lh:95;--mx:34;--my:161;--mw:340;--mfs:52;--mlh:49.4;color:var(--ink)"></h1>
-        <button class="p mb haim chip" id="save" style="--x:182;--y:645;--w:114;--h:53;--ty:6;--fs:40;--mx:256;--my:661;--mw:95;--mh:45;--mty:8;--mfs:30"><span>לשמור</span></button>
-        <button class="p mb haim chip" id="share" style="--x:181;--y:706;--w:114;--h:53;--ty:6;--fs:40;--mx:147;--my:661;--mw:95;--mh:45;--mty:8;--mfs:30"><span>לשתף</span></button>
-        <button class="p mb haim chip" id="print" style="--x:181;--y:768;--w:114;--h:53;--ty:6;--fs:40;--mx:38;--my:661;--mw:95;--mh:45;--mty:8;--mfs:30"><span>להדפיס</span></button>
+        <p class="p frank" style="--kx:1062;--ky:103;--kw:100;--kfs:30;--x:1277;--y:96;--w:100;--fs:30;--mx:274;--my:137;--mw:100;--mfs:25.5;color:var(--ink)">תכירו:</p>
+        <h1 class="p haim creature-name boil" id="result-name" style="--kx:813;--ky:124;--kw:349;--kfs:80;--klh:76;--x:857;--y:117;--w:520;--fs:100;--lh:95;--mx:34;--my:161;--mw:340;--mfs:52;--mlh:49.4;color:var(--ink)"></h1>
+        <button class="p mb haim chip" id="save" style="--kx:210;--ky:540;--kw:114;--kh:53;--kty:6;--kfs:40;--x:182;--y:645;--w:114;--h:53;--ty:6;--fs:40;--mx:256;--my:661;--mw:95;--mh:45;--mty:8;--mfs:30"><span>לשמור</span></button>
+        <button class="p mb haim chip" id="share" style="--kx:209;--ky:601;--kw:114;--kh:53;--kty:6;--kfs:40;--x:181;--y:706;--w:114;--h:53;--ty:6;--fs:40;--mx:147;--my:661;--mw:95;--mh:45;--mty:8;--mfs:30"><span>לשתף</span></button>
+        <button class="p mb haim chip" id="print" style="--kx:209;--ky:663;--kw:114;--kh:53;--kty:6;--kfs:40;--x:181;--y:768;--w:114;--h:53;--ty:6;--fs:40;--mx:38;--my:661;--mw:95;--mh:45;--mty:8;--mfs:30"><span>להדפיס</span></button>
         <span class="d-only">
-          <i class="p icon" data-icon="hand" style="--x:71.5;--y:649;--w:90;--h:90"></i>
-          <i class="p icon" data-icon="rock" style="--x:73;--y:742;--w:90;--h:90"></i>
+          <i class="p icon" data-icon="hand" style="--kx:99.5;--ky:544;--kw:90;--kh:90;--x:71.5;--y:649;--w:90;--h:90"></i>
+          <i class="p icon" data-icon="rock" style="--kx:101;--ky:637;--kw:90;--kh:90;--x:73;--y:742;--w:90;--h:90"></i>
         </span>
       </div>
       <div class="stack stack-result" id="result-stack"></div>
-      <a class="p b mb frank more" href="#gallery" style="--x:600;--y:858;--w:240;--fs:18;--mx:75;--my:811;--mw:240;--mfs:15">גללו למטה לכל היצורים ↓</a>
+      <a class="p b mb frank more" href="#gallery" style="--kx:437;--ky:793;--kw:240;--kfs:18;--x:600;--y:858;--w:240;--fs:18;--mx:75;--my:811;--mw:240;--mfs:15">גללו למטה לכל היצורים ↓</a>
     </div>
   </div>
   <div class="gallery" id="gallery-list"></div>

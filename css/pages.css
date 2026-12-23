@@ -266,3 +266,22 @@ html:not([data-view=about]) .about-foot{display:none}
   .view:is(.choose,.draw,.result) .p{top:calc(var(--Y)*.01rem + (100vh - 9rem)/2);top:calc(var(--Y)*.01rem + (100dvh - 9rem)/2)}
   .view.result .stack-result{top:calc((100vh - 9rem)/2);top:calc((100dvh - 9rem)/2)}
 }
+
+/* iPad held sideways (and screens of that shape): the drawing and result pages follow their own frames,
+   "04 · Drawing" 1194 × 834 in Figma. --kx … are the positions in those frames; one --kp is one pixel of the frame. */
+@media (min-aspect-ratio:1001/1000) and (max-aspect-ratio:3/2){
+  :root{--kp:min(100vw/1194,100vh/834);--kp:min(100vw/1194,100dvh/834);
+    --kox:calc((100vw - 1194*var(--kp))/2);--koy:calc((100vh - 834*var(--kp))/2);--koy:calc((100dvh - 834*var(--kp))/2)}
+  .view:is(.draw,.result) .p[style*="--kx"]{left:calc(var(--kox) + var(--kx)*var(--kp));top:calc(var(--koy) + var(--ky)*var(--kp));
+    width:calc(var(--kw)*var(--kp));height:calc(var(--kh)*var(--kp))}
+  .view:is(.draw,.result) :is(.haim,.frank)[style*="--kfs"]{font-size:calc(var(--kfs)*var(--kp))}
+  .view:is(.draw,.result) .haim[style*="--kfs"]{line-height:calc(var(--klh,calc(var(--kfs)*1.06))*var(--kp))}
+  .view:is(.draw,.result) .frank[style*="--kfs"]{line-height:calc(var(--klh,calc(var(--kfs)*.915))*var(--kp))}
+  .view:is(.draw,.result) :is(.solid,.chip)[style*="--kty"] span{top:calc(var(--kty)*var(--kp))}
+  .draw .upload span{top:calc(var(--kty)*var(--kp));right:0;left:0;text-align:center}
+  /* the two sheets, as in the result frame */
+  .view.result .stack-result{--sw:calc(417.09*var(--kp));--sh:calc(572.62*var(--kp));left:var(--kox);top:var(--koy)}
+  .stack-result .sheet{left:calc(var(--ksx)*var(--kp));top:calc(var(--ksy)*var(--kp))}
+  .stack-result .under{--ksx:578.6;--ksy:420.7}
+  .stack-result .over{--ksx:574;--ksy:425.9}
+}
