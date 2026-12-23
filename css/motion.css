@@ -58,7 +58,6 @@
 .card[open]{animation:card-in .3s cubic-bezier(.2,.9,.3,1)}
 }
 
-/* Hover: black turns to paper, in the design's own two colours */
 /* Hover on black buttons: a paper-coloured circle grows from where the mouse came in until it fills the button,
    with the label in black and a thin black outline; it shrinks back towards where the mouse left. See js/chrome.js */
 .ink{position:absolute;inset:0;pointer-events:none;background:var(--paper);color:var(--black);box-shadow:inset 0 0 0 .01rem var(--black);
@@ -67,7 +66,6 @@
 .tab-home>.ink{display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){.ink{transition:none}}
 @media (max-aspect-ratio:1/1){.ink{display:none}}   /* no hover on the phone and tablet layout */
-}
 @media (prefers-reduced-motion:reduce){
   .is-on{outline:.015rem solid var(--black);outline-offset:.03rem}
 }

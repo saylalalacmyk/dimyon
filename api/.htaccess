@@ -1,0 +1,4 @@
+# Only the scripts the site and the admin page call; everything else in here is internal
+<FilesMatch "^(lib|config|migrations|cli)\.php$|\.txt$">
+  Require all denied
+</FilesMatch>
