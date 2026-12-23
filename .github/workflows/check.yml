@@ -1,0 +1,66 @@
+# Checks every pull request and every push to main. Nothing is deployed from here: that is ./deploy.sh.
+# After a push to main it comments on the commit and mentions NOTIFY, so GitHub emails them.
+name: Check the site
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  NOTIFY: '@meirsadan'
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Code
+        run: .github/checks/code.sh
+      - name: Database, new and existing
+        env:
+          BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: .github/checks/database.sh "$BEFORE"
+      - name: Install a browser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q playwright==1.63.0
+          "$RUNNER_TEMP/venv/bin/playwright" install --with-deps chromium
+      - name: Every page, and one drawing from start to gallery
+        run: '"$RUNNER_TEMP/venv/bin/python" .github/checks/browser.py'
+
+  notify:
+    needs: check
+    if: always() && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write      # needed to comment on a commit
+    steps:
+      - name: Comment on the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.check.result }}
+          WHO: ${{ github.actor }}
+          CHANGES: ${{ github.event.compare }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$RESULT" = success ]; then
+            BODY="$NOTIFY ✅ \`$WHO\` updated \`main\` and all checks passed. It is **not live yet**.
+
+          [See what changed]($CHANGES), then deploy from the project folder:
+          \`\`\`
+          git switch main && git pull && ./deploy.sh
+          \`\`\`"
+          else
+            BODY="$NOTIFY ❌ \`$WHO\` updated \`main\`, but the checks did not pass. **Do not deploy it yet.**
+
+          [See what went wrong]($RUN) · [See what changed]($CHANGES)"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" -f body="$BODY" --silent
