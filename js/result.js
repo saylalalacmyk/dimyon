@@ -99,13 +99,12 @@ function card(c, i) {
   a.addEventListener('click', e => { e.preventDefault(); showResult(c, true); scrollTo({top: 0, behavior: still.matches ? 'instant' : 'smooth'}); });
   return a;
 }
-// Adds the creatures that are not on the table yet; once there are no more to come, empty sheets fill the last row
+// Adds the creatures that are not on the table yet
 function deal(again) {
   const dealt = again ? items.map(a => a.classList.contains('in')) : [];       // redrawing: cards already seen do not fly in twice
   const from = again ? 0 : real, list = Store.creatures(), extra = list.slice(from);
   items.slice(from).forEach(a => { dealer.unobserve(a.querySelector('.over')); a.remove(); });
   items.length = from; real = list.length;
-  if (!Store.hasMore) while (from + extra.length < 6 || (from + extra.length) % 3) extra.push(sampleCreature);
   const fresh = extra.map((c, i) => card(c, from + i));
   items.push(...fresh); table.append(...fresh); place(from);
   fresh.forEach((a, i) => dealt[i] ? a.classList.add('in') : dealer.observe(a.querySelector('.over')));
