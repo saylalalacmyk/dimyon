@@ -150,7 +150,7 @@ main{overflow-x:clip}
 .item .over{--sx:0;--sy:0;--sr:var(--or)}
 
 /* ---------- About: only the text scrolls ---------- */
-.about{height:25.11rem}
+.about{height:25.25rem}
 .aside{position:fixed;left:0;top:0;width:0;height:0;z-index:0}
 .about small{font:.2rem/inherit FrankRuhl,serif;font-size:.2rem;font-family:FrankRuhl,serif;white-space:normal;display:block;position:relative;top:.02rem}
 .about .hours small{font:inherit;font-size:.2rem;display:inline;position:static}
@@ -212,7 +212,7 @@ main{overflow-x:clip}
   .screen{min-height:7.2rem}
   .item h2{width:3rem;left:calc(var(--nr)*.01rem - 3rem);font-size:.52rem;line-height:.494rem}
   .item .stack{--sw:2.8665rem;--sh:3.9354rem}
-  .about{height:23.76rem}
+  .about{height:24.14rem}
   .aside{position:absolute;left:50%;margin-left:-1.95rem}
   .about small{font-size:.17rem;line-height:.22rem;top:.01rem}
   .about .hours small{font-size:.2rem;line-height:inherit}
@@ -247,4 +247,14 @@ main{overflow-x:clip}
   .stack-result{--lower:.3rem}
   .draw .upload span{right:0;left:0;text-align:center}
   .draw .slider{--L:calc(195 + (var(--X) + var(--W)/2 - 195)*var(--f) - var(--W)*var(--f)/2);width:calc(var(--W)*var(--f)*.01rem)}
+}
+
+/* 08 · About: contact and credits at the very bottom. Desktop: black text on the page under the program;
+   phone: a black strip (the same black as the menu) that covers the menu tabs */
+.about-foot{position:absolute;left:0;right:0;top:23.57rem;height:1.68rem;color:var(--black);z-index:1}
+html:not([data-view=about]) .about-foot{display:none}
+.about-foot .stage{height:100%}
+.about-foot .mail{text-decoration:underline;text-decoration-thickness:.015rem;text-underline-offset:.04rem;text-align:right}
+@media (max-aspect-ratio:1/1){
+  .about-foot{top:22.92rem;height:1.22rem;z-index:8;background:var(--bar);color:var(--paper)}   /* starts 25px above the frame's strip so it covers the arrow tab too */
 }
