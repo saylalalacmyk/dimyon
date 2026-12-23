@@ -40,6 +40,7 @@ esac; done
 [ -f "$CONF" ] || setup
 # shellcheck disable=SC1090
 . "./$CONF"
+case ${SITE_URL:-} in ""|http://*|https://*) ;; *) SITE_URL="https://$SITE_URL";; esac
 for v in SSH_HOST SSH_USER SSH_PORT REMOTE_DIR SITE_URL; do [ -n "${!v:-}" ] || die "$v is missing. Run ./deploy.sh setup"; done
 # These end up in commands on the server, so nothing unusual is let through
 case $REMOTE_DIR in *[!A-Za-z0-9._/-]*|*..*|/|.) die "unexpected folder name: $REMOTE_DIR";; esac
@@ -107,7 +108,7 @@ fi
 remote "cd '$REMOTE_DIR' && php api/cli.php migrate" || die "the files are up, but the database was not migrated (see above)."
 
 say ""; say "Checking $SITE_URL"
-if STATUS=$(curl -sS -m 30 "$SITE_URL/api/status.php?t=$(date +%s)"); then say "  $STATUS"; else STATUS=; fi
+if STATUS=$(curl -sSL -m 30 "$SITE_URL/api/status.php?t=$(date +%s)"); then say "  $STATUS"; else STATUS=; fi
 case $STATUS in
   '{"ok":true'*) say "Done. The site is up: $SITE_URL";;
   *) die "the files are up, but the site reports a problem (see above).";;
