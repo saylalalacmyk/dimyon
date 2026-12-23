@@ -258,3 +258,11 @@ html:not([data-view=about]) .about-foot{display:none}
 @media (max-aspect-ratio:1/1){
   .about-foot{top:22.92rem;height:1.22rem;z-index:8;background:var(--bar);color:var(--paper)}   /* starts 25px above the frame's strip so it covers the arrow tab too */
 }
+
+/* Screens taller than 1440 × 900 (an iPad held sideways, a square-ish window): the drawing, choosing and result
+   pages keep the desktop composition together and sit in the middle, instead of the top staying at the top and
+   everything else dropping to the bottom. On a 1440 × 900-shaped screen nothing moves. */
+@media not (max-aspect-ratio:1/1){
+  .view:is(.choose,.draw,.result) .p{top:calc(var(--Y)*.01rem + (100vh - 9rem)/2);top:calc(var(--Y)*.01rem + (100dvh - 9rem)/2)}
+  .view.result .stack-result{top:calc((100vh - 9rem)/2);top:calc((100dvh - 9rem)/2)}
+}
