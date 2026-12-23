@@ -3,6 +3,9 @@
 // Each step runs once, in order, on every copy of the site (by deploy.sh, or on the first visit).
 declare(strict_types=1);
 
+// The one word every unnamed part had before step 4. Steps 2 and 4 need it; new parts use WORDS in lib.php
+const OLD_WORDS = ['head' => 'ירח', 'body' => 'ספגטי', 'legs' => 'רקיעה'];
+
 function migrations(): array {
     return [
         // 1: the first tables
@@ -28,7 +31,7 @@ function migrations(): array {
                 [$part, $id] = explode('-', basename($f, '.webp'), 2);
                 $to = uploads_dir() . "/$id.webp";
                 if (!copy($f, $to)) throw new RuntimeException('cannot copy the starter parts');
-                $add->execute([$id, $part, WORDS[$part], "$id.webp", hash_file('sha256', $f), filesize($f)]);
+                $add->execute([$id, $part, OLD_WORDS[$part], "$id.webp", hash_file('sha256', $f), filesize($f)]);
             }
         },
         // 3: a word of its own for each starter part, instead of the same word for every head, body or legs
@@ -45,6 +48,20 @@ function migrations(): array {
                 'mxyzji4pqtkrtsrpfb' => 'ארגז',
                 'mxyzk590645ntwo3tey' => 'מזלג',
             ] as $id => $word) $set->execute([$word, $id]);
+        },
+        // 4: unnamed drawings that all got the same word get one from the lists. Each list is shuffled and used up
+        //    before it starts again, so the words are spread evenly
+        function (PDO $db) {
+            $find = $db->prepare('SELECT id FROM parts WHERE part = ? AND word = ? ORDER BY at, id');
+            $set = $db->prepare('UPDATE parts SET word = ? WHERE id = ?');
+            foreach (OLD_WORDS as $part => $old) {
+                $find->execute([$part, $old]);
+                $left = [];
+                foreach ($find->fetchAll(PDO::FETCH_COLUMN) as $id) {
+                    if (!$left) { $left = WORDS[$part]; shuffle($left); }
+                    $set->execute([array_pop($left), $id]);
+                }
+            }
         },
     ];
 }

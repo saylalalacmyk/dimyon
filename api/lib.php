@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 const ROOT  = __DIR__ . '/..';
 const PARTS = ['head', 'body', 'legs'];
-const WORDS = ['head' => 'ירח', 'body' => 'ספגטי', 'legs' => 'רקיעה'];   // for a part left without a word
+// A part left without a word gets one of these at random. The same lists are in js/store.js
+const WORDS = [
+    'head' => ['דלעת', 'קומקום', 'אגוז', 'פעמון', 'ענן', 'כפתור', 'תפוח', 'מנורה', 'כובע', 'שעון'],
+    'body' => ['חבית', 'פסנתר', 'כרית', 'מזוודה', 'צנצנת', 'סיר', 'אוהל', 'אגרטל', 'בקבוק', 'שק'],
+    'legs' => ['מגף', 'גלגל', 'שורש', 'מקל', 'סנפיר', 'קביים', 'נוצה', 'עקב', 'חוט', 'צפרדע'],
+];
 const PENDING = 0, SHOWN = 1, HIDDEN = 2;
 
 ini_set('display_errors', PHP_SAPI === 'cli' ? '1' : '0');
@@ -208,19 +213,20 @@ function plain(string $w): string {      // for comparing only: no vowel marks, 
     $w = preg_replace('/[^\p{L}\p{N}]/u', '', $w);
     return strtr($w, ['ך' => 'כ', 'ם' => 'מ', 'ן' => 'נ', 'ף' => 'פ', 'ץ' => 'צ']);
 }
+function random_word(string $part): string { return WORDS[$part][array_rand(WORDS[$part])]; }
 function clean_word(string $w, string $part): string {
-    if (!mb_check_encoding($w, 'UTF-8')) return WORDS[$part];
+    if (!mb_check_encoding($w, 'UTF-8')) return random_word($part);
     // letters, digits and simple punctuation; no emoji, control or direction-changing characters
     $w = preg_split('/\s+/u', trim($w))[0] ?? '';
     $w = preg_replace('/[^\p{L}\p{M}\p{N}\'"׳״.!?_-]/u', '', $w);
     $w = preg_replace('/(\p{M}{2})\p{M}+/u', '$1', $w);          // no towers of accents
     $w = mb_substr($w, 0, cfg('max_word'));
     $p = plain($w);
-    if ($p === '') return WORDS[$part];
+    if ($p === '') return random_word($part);
     foreach (file(__DIR__ . '/blocked-words.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
         if ($line[0] === '#') continue;
         $bad = plain($line);
-        if ($bad !== '' && ($line[0] === '*' ? str_contains($p, $bad) : $p === $bad)) return WORDS[$part];
+        if ($bad !== '' && ($line[0] === '*' ? str_contains($p, $bad) : $p === $bad)) return random_word($part);
     }
     return $w;
 }

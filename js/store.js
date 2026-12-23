@@ -2,8 +2,12 @@
 // A drawing first waits in this browser, then goes up in the background. If the server cannot be reached,
 // the visitor notices nothing: the starter parts fill in, and the drawing is sent later.
 export const PARTS = ['head', 'body', 'legs'];
-// A word for a part whose author left the name empty
-export const WORD = {head: 'ירח', body: 'ספגטי', legs: 'רקיעה'};
+// A part whose author left the name empty gets one of these at random. The same lists are in api/lib.php
+const WORDS = {
+  head: ['דלעת', 'קומקום', 'אגוז', 'פעמון', 'ענן', 'כפתור', 'תפוח', 'מנורה', 'כובע', 'שעון'],
+  body: ['חבית', 'פסנתר', 'כרית', 'מזוודה', 'צנצנת', 'סיר', 'אוהל', 'אגרטל', 'בקבוק', 'שק'],
+  legs: ['מגף', 'גלגל', 'שורש', 'מקל', 'סנפיר', 'קביים', 'נוצה', 'עקב', 'חוט', 'צפרדע'],
+};
 // Only for when the server does not answer; the server has its own copy (assets/starter)
 const STARTER = [
   ['head-mxyzbv3ellkt23u80a9', 'בלון'], ['head-mxyzf4csmkyzzvywy8h', 'כרובית'], ['head-mxyzi1kdq9xf0y46wsc', 'נורה'],
@@ -107,7 +111,7 @@ export const Store = {
     const s = session?.part === part ? session : null; session = null;
     const spare = p => pick([...STARTER, ...this.creatures().map(c => c[p]).filter(Boolean)].filter(x => x.part === p));
     const mates = s?.mates ?? Object.fromEntries(PARTS.filter(p => p !== part).map(p => [p, spare(p)]));
-    const item = {key: newId(), id: s?.id ?? newId(), pass: s?.pass ?? null, opens: s?.opens ?? 0, at: Date.now(), part, word: word || WORD[part], mates, image};
+    const item = {key: newId(), id: s?.id ?? newId(), pass: s?.pass ?? null, opens: s?.opens ?? 0, at: Date.now(), part, word: word || pick(WORDS[part]), mates, image};
     if (!image) return {id: item.id, at: item.at, ...mates, [part]: {id: item.id, part, word: item.word, src: null}};
     const c = creatureOf(item);
     mine.set(item.key, c); queue.set(item.key, item); keep(item); send();

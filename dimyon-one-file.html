@@ -1308,7 +1308,7 @@ var starter_parts_default = [
 // src/js/creatures.js
 var newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 var PARTS = ["head", "body", "legs"];
-var WORD = { head: "ירח", body: "ספגטי", legs: "רקיעה" };
+var WORDS = { head: ["דלעת", "קומקום", "אגוז", "פעמון", "ענן", "כפתור", "תפוח", "מנורה", "כובע", "שעון"], body: ["חבית", "פסנתר", "כרית", "מזוודה", "צנצנת", "סיר", "אוהל", "אגרטל", "בקבוק", "שק"], legs: ["מגף", "גלגל", "שורש", "מקל", "סנפיר", "קביים", "נוצה", "עקב", "חוט", "צפרדע"] };
 var sampleCreature = { id: "sample", head: null, body: null, legs: null };
 var real = (p) => p && !p.sample ? p : null;
 var db = null;
@@ -1362,7 +1362,7 @@ var Store = {
 };
 var pick = (list) => list[Math.floor(Math.random() * list.length)];
 function makeCreature(part2, src, word, keep2 = true) {
-  const mine = { id: newId(), part: part2, src: src || null, word: word || WORD[part2] };
+  const mine = { id: newId(), part: part2, src: src || null, word: word || WORDS[part2][Math.floor(Math.random() * WORDS[part2].length)] };
   const creature = { id: newId(), at: Date.now() };
   for (const p of PARTS) creature[p] = p === part2 ? mine : pick(Store.parts(p)) ?? null;
   if (src) Store.addPart(mine);
