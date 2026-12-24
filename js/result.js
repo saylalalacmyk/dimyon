@@ -16,7 +16,11 @@ function fit(els, max) {
   const wide = els.map(el => { range.selectNodeContents(el); return range.getBoundingClientRect().width; });
   els.forEach((el, i) => { if (wide[i] > room) el.style.transform = `scale(${room / wide[i]})`; });
 }
-const setName = c => { $('result-name').textContent = nameOf(c); document.fonts.ready.then(() => fit([$('result-name')], isMobile() ? 3.42 : 5.2)); };
+// The room for the name is the width of its own box, which differs between desktop, iPad and phone (index.html)
+const setName = c => {
+  const el = $('result-name'); el.textContent = nameOf(c);
+  document.fonts.ready.then(() => fit([el], el.offsetWidth / parseFloat(getComputedStyle(document.documentElement).fontSize)));
+};
 
 export function showResult(c, deal) {
   const stack = $('result-stack');
