@@ -184,17 +184,17 @@ $('save').addEventListener('click', save);
 $('share').addEventListener('click', share);
 
 /* ---------- Print ---------- */
-// The A4 sheet from the Figma frames "Frame 179–181": the creature on a stack of papers, its name and number,
-// the conference logo and two icons. Each print picks one of the three stacks and two icons at random.
+// The A4 sheet from the Figma frames "Frame 179–181": the creature on a stack of papers, its name,
+// the conference logo, two icons and the date. Each print picks one of the three stacks and two icons at random.
 // Positions are in the frame's points (595 × 842 = one A4 page); rotations as in Figma (anticlockwise).
 // At the event: run Chrome with --kiosk-printing and it prints straight to the default printer, no dialog.
 const PRINT = [
   {sheets: [[298.43, 351.81, 9.12], [307.94, 351.71, -4.51], [292.94, 352.42, 2.06]], dots: [292.94, 350.91, 2.06],
-   art: [296, 325, 0], name: [391.84, 604.83, .74], num: [126.58, 94.62, 1.1]},
+   art: [296, 325, 0], name: [391.84, 604.83, .74]},
   {sheets: [[307.94, 341.71, -4.51], [314.07, 340.55, .7], [292.97, 342.41, 5.38]], dots: [292.88, 340.91, 5.38],
-   art: [294.43, 314.87, 3.32], name: [406.33, 588.67, 4.06], num: [115.05, 93.59, 5.9]},
+   art: [294.43, 314.87, 3.32], name: [406.33, 588.67, 4.06]},
   {sheets: [[298.43, 351.81, 2.47], [307.94, 351.71, -.4], [293.35, 352.37, -7.73]], dots: [293.41, 350.86, -7.57],
-   art: [301.03, 325.87, -3.3], name: [347.87, 617.93, -9.06], num: [177.02, 71.18, -6.72]},
+   art: [301.03, 325.87, -3.3], name: [347.87, 617.93, -9.06]},
 ];
 const PRINT_ICONS = ['face', 'ghost', 'arch', 'hands', 'mitten', 'mask', 'hand', 'rock'];
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -217,12 +217,14 @@ async function print() {
   const art = placed('img', 'p-art', L.art, 394, 540); art.alt = '';
   const src = await creaturePicture(c); if (src) art.src = src; else art.hidden = true;
   const name = placed('div', 'p-name', L.name, 219, 47); name.append(document.createElement('span')); name.firstChild.textContent = nameOf(c);
-  const num = placed('div', 'p-num', L.num, 89, 47); num.textContent = c.n ? '#' + String(c.n).padStart(3, '0') : '';
+  // the day the creature was made, small in the corner (28/12/26)
+  const day = placed('div', 'p-date', [110, 794, 0], 100, 20);
+  day.textContent = new Date(c.at || Date.now()).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'});
   const logo = placed('img', 'p-logo', [375.54, 749.28, 0], 343.07, 112.57); logo.alt = ''; logo.src = 'assets/print-logo.png';
   const first = pick(PRINT_ICONS), second = pick(PRINT_ICONS.filter(n => n !== first));
   const icons = [[first, 369, 718], [second, 521, 780]].map(([n, x, y]) => {
     const i = placed('img', 'p-icon', [x, y, 0]); i.alt = ''; i.src = `assets/icon-${n}.png`; return i; });
-  sheet.append(art, name, num, logo, ...icons);
+  sheet.append(art, name, day, logo, ...icons);
   document.body.append(sheet);
   await Promise.all([art, logo, ...icons].filter(i => i.src).map(i => i.decode().catch(() => {})));
   fitName(name);

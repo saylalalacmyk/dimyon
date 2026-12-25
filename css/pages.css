@@ -228,9 +228,10 @@ main{overflow-x:clip}
 #print-sheet .p-paper{background:#e0e0e0;border:calc(var(--u)*1) solid #111;box-sizing:border-box}
 #print-sheet .p-dots{background:url(../assets/paper.webp) center/cover;mix-blend-mode:multiply}
 #print-sheet .p-art{object-fit:contain}
-#print-sheet :is(.p-name,.p-num){font:400 calc(var(--fs,50)*var(--u))/.95 Haim,sans-serif;font-stretch:75%;color:#111;
+#print-sheet .p-name{font:400 calc(var(--fs,50)*var(--u))/.95 Haim,sans-serif;font-stretch:75%;color:#111;
   text-align:right;white-space:nowrap;display:flex;align-items:center;justify-content:flex-start}
 #print-sheet .p-name span{flex:none}
+#print-sheet .p-date{font:400 calc(18*var(--u))/1 Haim,sans-serif;font-stretch:75%;color:#111;text-align:left;direction:ltr}
 #print-sheet .p-icon{width:calc(62*var(--u));height:calc(55*var(--u));object-fit:contain}
 @media print{
   @page{size:A4 portrait;margin:0}
