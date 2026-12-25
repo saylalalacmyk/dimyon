@@ -103,6 +103,9 @@ export function fillStack(el, c, beneath, wait) {
   el.replaceChildren(under, over);
 }
 
+// The joined creature alone, without its paper (for the printed sheet)
+export const creaturePicture = c => picture(c);
+
 // A sheet of paper with the creature on it, as a PNG
 export async function creaturePng(c) {
   const k = 2, W = 516, H = 708, cv = document.createElement('canvas'); cv.width = W * k; cv.height = H * k;

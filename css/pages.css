@@ -220,14 +220,23 @@ main{overflow-x:clip}
 }
 
 /* ---------- Printing a creature (js/result.js) ---------- */
-#print-sheet{display:none}
+/* The printed A4 sheet (built by print() in js/result.js). On screen it waits out of sight, so a long name can be measured */
+#print-sheet{position:fixed;left:-300mm;top:0;visibility:hidden;width:210mm;height:297mm;overflow:hidden;background:#fff;
+  --u:calc(210mm / 595);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print-sheet>*{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));
+  width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));translate:-50% -50%;rotate:var(--r);margin:0}
+#print-sheet .p-paper{background:#e0e0e0;border:calc(var(--u)*1) solid #111;box-sizing:border-box}
+#print-sheet .p-dots{background:url(../assets/paper.webp) center/cover;mix-blend-mode:multiply}
+#print-sheet .p-art{object-fit:contain}
+#print-sheet :is(.p-name,.p-num){font:400 calc(var(--fs,50)*var(--u))/.95 Haim,sans-serif;font-stretch:75%;color:#111;
+  text-align:right;white-space:nowrap;display:flex;align-items:center;justify-content:flex-start}
+#print-sheet .p-name span{flex:none}
+#print-sheet .p-icon{width:calc(62*var(--u));height:calc(55*var(--u));object-fit:contain}
 @media print{
-  @page{size:A4 portrait;margin:12mm}
-  html,body{background:#fff}
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff;margin:0}
   body>:not(#print-sheet){display:none!important}
-  #print-sheet{display:flex;flex-direction:column;align-items:center;gap:6mm}
-  #print-sheet h1{font:400 28pt/1 Haim,sans-serif;font-stretch:75%;direction:rtl;color:#000}
-  #print-sheet img{max-width:100%;max-height:235mm}
+  #print-sheet{position:relative;left:0;visibility:visible}
 }
 
 /* ---------- Tablets held upright ---------- */
