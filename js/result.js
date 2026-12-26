@@ -184,51 +184,62 @@ $('save').addEventListener('click', save);
 $('share').addEventListener('click', share);
 
 /* ---------- Print ---------- */
-// The A4 sheet from the Figma frames "Frame 179–181": the creature on a stack of papers, its name,
-// the conference logo, two icons and the date. Each print picks one of the three stacks and two icons at random.
-// Positions are in the frame's points (595 × 842 = one A4 page); rotations as in Figma (anticlockwise).
+// The sheet from the Figma frames "a3" (842 × 1190 points): the creature on a tilted paper, its name, the logo and
+// seven icons. The same layout fits A3 and A4 (same shape, only the size changes).
+// Each print gets one of the three colours and seven different icons at random.
+// The paper size is set on the printer's computer: open the site with ?paper=a3 for A3; without it, A4.
 // At the event: run Chrome with --kiosk-printing and it prints straight to the default printer, no dialog.
-const PRINT = [
-  {sheets: [[298.43, 351.81, 9.12], [307.94, 351.71, -4.51], [292.94, 352.42, 2.06]], dots: [292.94, 350.91, 2.06],
-   art: [296, 325, 0], name: [391.84, 604.83, .74]},
-  {sheets: [[307.94, 341.71, -4.51], [314.07, 340.55, .7], [292.97, 342.41, 5.38]], dots: [292.88, 340.91, 5.38],
-   art: [294.43, 314.87, 3.32], name: [406.33, 588.67, 4.06]},
-  {sheets: [[298.43, 351.81, 2.47], [307.94, 351.71, -.4], [293.35, 352.37, -7.73]], dots: [293.41, 350.86, -7.57],
-   art: [301.03, 325.87, -3.3], name: [347.87, 617.93, -9.06]},
-];
+const PRINT_COLOURS = ['white', 'grey', 'black'];
 const PRINT_ICONS = ['face', 'ghost', 'arch', 'hands', 'mitten', 'mask', 'hand', 'rock'];
+const PRINT_SLOTS = [[46, 53, 66, 66], [110, 53, 66, 66], [49.5, 1125.5, 66, 66], [133, 1127.5, 104, 66],
+  [717, 1126, 66, 66], [788, 1127, 66, 66], [787.5, 1052, 66, 66]];
 const pick = list => list[Math.floor(Math.random() * list.length)];
+const shuffled = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
 
-function placed(tag, cls, [x, y, r], w, h) {
+function placed(tag, cls, x, y, w, h, r = 0) {
   const e = document.createElement(tag); e.className = cls;
-  e.style.cssText = `--x:${x};--y:${y};--r:${-r}deg` + (w ? `;--w:${w};--h:${h}` : '');
+  e.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};--r:${r}deg`;
   return e;
 }
-// A long name gets smaller until it fits its box (219 × 47 points, as in the frame)
+// The creature cut to the edges of the drawing, so it can fill the drawing's place in the frame
+async function trimmed(src) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+  const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+  const {data, width, height} = g.getImageData(0, 0, cv.width, cv.height);
+  let x0 = width, y0 = height, x1 = -1, y1 = -1;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3] > 8) {
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+  out.getContext('2d').drawImage(cv, -x0, -y0);
+  return out.toDataURL('image/png');
+}
+// A long name gets smaller until it fits on the paper
 function fitName(el) {
   const text = el.firstChild, room = el.offsetWidth;
-  for (let fs = 50; fs >= 18; fs--) { el.style.setProperty('--fs', fs); if (text.offsetWidth <= room) break; }
+  for (let fs = 45; fs >= 16; fs--) { el.style.setProperty('--fs', fs); if (text.offsetWidth <= room) break; }
 }
 async function print() {
-  const c = currentCreature(), L = pick(PRINT);
+  const c = currentCreature(), colour = pick(PRINT_COLOURS);
+  const a3 = new URLSearchParams(location.search).get('paper')?.toLowerCase() === 'a3';
   const sheet = document.createElement('div'); sheet.id = 'print-sheet'; sheet.dir = 'rtl';
-  for (const s of L.sheets) sheet.append(placed('div', 'p-paper', s, 423, 588));
-  sheet.append(placed('div', 'p-dots', L.dots, 395, 588));
-  const art = placed('img', 'p-art', L.art, 394, 540); art.alt = '';
-  const src = await creaturePicture(c); if (src) art.src = src; else art.hidden = true;
-  const name = placed('div', 'p-name', L.name, 219, 47); name.append(document.createElement('span')); name.firstChild.textContent = nameOf(c);
-  // the day the creature was made, small in the corner (28/12/26)
-  const day = placed('div', 'p-date', [110, 794, 0], 100, 20);
-  day.textContent = new Date(c.at || Date.now()).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'});
-  const logo = placed('img', 'p-logo', [375.54, 749.28, 0], 343.07, 112.57); logo.alt = ''; logo.src = 'assets/print-logo.png';
-  const first = pick(PRINT_ICONS), second = pick(PRINT_ICONS.filter(n => n !== first));
-  const icons = [[first, 369, 718], [second, 521, 780]].map(([n, x, y]) => {
-    const i = placed('img', 'p-icon', [x, y, 0]); i.alt = ''; i.src = `assets/icon-${n}.png`; return i; });
-  sheet.append(art, name, day, logo, ...icons);
-  document.body.append(sheet);
-  await Promise.all([art, logo, ...icons].filter(i => i.src).map(i => i.decode().catch(() => {})));
+  sheet.className = `paper-${a3 ? 'a3' : 'a4'} colour-${colour}`;
+  const page = document.createElement('style'); page.textContent = `@page{size:${a3 ? 'A3' : 'A4'} portrait;margin:0}`;
+  const bg = placed('img', 'p-bg', 421, 595, 842, 1190); bg.alt = ''; bg.src = `assets/print-${colour}.webp`;
+  // where the drawing sits in the frame: 826 points tall, a little tilted
+  const art = placed('img', 'p-art', 432.07, 632.56, 560, 826, -1.35); art.alt = '';
+  const src = await creaturePicture(c).then(s => s && trimmed(s)).catch(() => null);
+  if (src) art.src = src; else art.hidden = true;
+  const name = placed('div', 'p-name', 449.1, 1081.94, 520, 43, -3.38);
+  name.append(document.createElement('span')); name.firstChild.textContent = nameOf(c);
+  const icons = shuffled(PRINT_ICONS).slice(0, PRINT_SLOTS.length).map((n, i) => {
+    const [x, y, w, h] = PRINT_SLOTS[i], e = placed('img', 'p-icon', x, y, w, h); e.alt = ''; e.src = `assets/icon-${n}.png`; return e; });
+  sheet.append(bg, art, name, ...icons);
+  document.head.append(page); document.body.append(sheet);
+  await Promise.all([bg, art, ...icons].filter(i => i.src).map(i => i.decode().catch(() => {})));
   fitName(name);
-  const done = () => { sheet.remove(); removeEventListener('afterprint', done); };
+  const done = () => { sheet.remove(); page.remove(); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done);
   window.print();
   setTimeout(() => { if (!matchMedia('print').matches) done(); }, 60000);

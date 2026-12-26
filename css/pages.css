@@ -220,21 +220,25 @@ main{overflow-x:clip}
 }
 
 /* ---------- Printing a creature (js/result.js) ---------- */
-/* The printed A4 sheet (built by print() in js/result.js). On screen it waits out of sight, so a long name can be measured */
-#print-sheet{position:fixed;left:-300mm;top:0;visibility:hidden;width:210mm;height:297mm;overflow:hidden;background:#fff;
-  --u:calc(210mm / 595);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* The printed sheet (built by print() in js/result.js), A4 or A3. On screen it waits out of sight, so a long name can be measured.
+   One --u is one point of the Figma frame (842 wide). */
+#print-sheet{position:fixed;left:-500mm;top:0;visibility:hidden;overflow:hidden;background:#fff;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print-sheet.paper-a4{width:210mm;height:297mm;--u:calc(210mm / 842)}
+#print-sheet.paper-a3{width:297mm;height:420mm;--u:calc(297mm / 842)}
 #print-sheet>*{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));
   width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));translate:-50% -50%;rotate:var(--r);margin:0}
-#print-sheet .p-paper{background:#e0e0e0;border:calc(var(--u)*1) solid #111;box-sizing:border-box}
-#print-sheet .p-dots{background:url(../assets/paper.webp) center/cover;mix-blend-mode:multiply}
+#print-sheet .p-bg{width:100%;height:100%;left:50%;top:50%}
 #print-sheet .p-art{object-fit:contain}
-#print-sheet .p-name{font:400 calc(var(--fs,50)*var(--u))/.95 Haim,sans-serif;font-stretch:75%;color:#111;
-  text-align:right;white-space:nowrap;display:flex;align-items:center;justify-content:flex-start}
+#print-sheet .p-name{font:400 calc(var(--fs,45)*var(--u))/.95 Haim,sans-serif;font-stretch:75%;color:#111;
+  white-space:nowrap;display:flex;align-items:center;justify-content:center}
 #print-sheet .p-name span{flex:none}
-#print-sheet .p-date{font:400 calc(18*var(--u))/1 Haim,sans-serif;font-stretch:75%;color:#111;text-align:left;direction:ltr}
-#print-sheet .p-icon{width:calc(62*var(--u));height:calc(55*var(--u));object-fit:contain}
+#print-sheet .p-icon{object-fit:contain}
+/* the black version: white drawing, name and icons */
+#print-sheet.colour-black{background:#000}
+#print-sheet.colour-black :is(.p-art,.p-icon){filter:invert(1)}
+#print-sheet.colour-black .p-name{color:#fff}
 @media print{
-  @page{size:A4 portrait;margin:0}
   html,body{background:#fff;margin:0}
   body>:not(#print-sheet){display:none!important}
   #print-sheet{position:relative;left:0;visibility:visible}
